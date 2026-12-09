@@ -1,0 +1,60 @@
+# Impact Ladies 2027 playbook
+
+An interactive playbook for the Impact Ladies (she.she) ultimate frisbee team, built from the 2027 playbook deck.
+
+- **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
+- **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
+- **Team rules, field calls, lines and a player lookup**
+- **Game day line tracker**: log who was on each point, O or D, the main call and the result, across every game in a tournament
+- **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
+
+## Layout
+
+```
+docs/          The site. One self-contained page, no build step.
+  index.html
+  .nojekyll
+source/        The original PowerPoint deck the boards were drawn from.
+tools/         Script that pulls player positions out of the deck.
+CLAUDE.md      Context for picking this up again with Claude.
+```
+
+## Run it locally
+
+Open `docs/index.html` in a browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000 --directory docs
+# then open http://localhost:8000
+```
+
+## Publish with GitHub Pages
+
+1. Push this repo to GitHub.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/docs`.
+4. The site appears at `https://<your-username>.github.io/<repo-name>/`.
+
+Things to know before you publish:
+
+- **Private repos:** GitHub Pages from a private repository needs a paid plan (Pro, Team or Enterprise). On a free plan the repo has to be public.
+- **The site is public:** a Pages site can be opened by anyone with the link, even when the repo is private (only Enterprise Cloud can restrict Pages access). The page includes player names and line-ups.
+- **The deck stays out of the site:** Pages only serves `docs/`, so `source/` (the PowerPoint) is not published.
+
+## Where tracker data is saved
+
+| Where the page runs | Where logged points are saved |
+| --- | --- |
+| claude.ai artifact | Shared database, live for everyone with access |
+| GitHub Pages or a local file | The browser's local storage, on that device only |
+
+Points logged in the claude.ai artifact are not carried over to the GitHub Pages copy, and vice versa. Use **Download CSV** in Insights to keep a copy.
+
+## Regenerating board positions
+
+```bash
+pip install python-pptx
+python tools/extract_boards.py source/Playbook_Impact_Ladies_2027.pptx > boards.json
+```
+
+The output is normalised 0–1 coordinates per slide, which map onto the `PLAYS` array in `docs/index.html`.

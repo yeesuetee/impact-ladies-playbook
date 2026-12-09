@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impact Ladies 2027 playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1F5; --panel:#FFFFFF; --ink:#14233F; --muted:#55627A; --line:#D2DAE5;
+  --o:#1F4E8C; --o-soft:#DCE7F5; --d:#A3392B; --d-soft:#F5E0DB;
+  --disc:#F2C230; --turf:#2E6A3E; --turf2:#2A6139; --chalk:#F4F7F2;
+  --red:#E0412F; --blue:#25C3D9; --pink:#D63DC6; --route:#7CF29A;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1A2E; --panel:#16243D; --ink:#E6ECF4; --muted:#9BA8BD; --line:#2A3B59;
+    --o:#86B6EE; --o-soft:#1D3357; --d:#E8806B; --d-soft:#3A2126;
+    --turf:#255A33; --turf2:#21512E; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1A2E; --panel:#16243D; --ink:#E6ECF4; --muted:#9BA8BD; --line:#2A3B59;
+  --o:#86B6EE; --o-soft:#1D3357; --d:#E8806B; --d-soft:#3A2126;
+  --turf:#255A33; --turf2:#21512E; color-scheme: dark;
+}
+html{scroll-padding-top: env(safe-area-inset-top, 0px);}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque","Atkinson Hyperlegible",system-ui,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--disc);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+
+/* header */
+header{padding:28px 0 26px}
+.brand{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap}
+.mark{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(44px,8vw,88px);letter-spacing:-.04em;line-height:.85;color:var(--ink)}
+.mark span{color:var(--disc);-webkit-text-stroke:2px var(--ink)}
+.brand p{margin:0 0 6px;color:var(--muted);max-width:44ch}
+.brand strong{color:var(--ink)}
+
+/* main grid */
+.board-shell{display:grid;grid-template-columns:200px minmax(0,1fr) 340px;gap:20px;align-items:start;padding-bottom:36px}
+nav.plays{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.group{margin-bottom:18px}
+.group h3{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+.play-btn{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:7px 10px;margin:1px 0;cursor:pointer;border-radius:0 8px 8px 0}
+.play-btn small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.play-btn:hover{background:var(--panel)}
+.play-btn[aria-current="true"]{background:var(--panel);font-weight:700}
+.play-btn.o[aria-current="true"]{border-left-color:var(--o)}
+.play-btn.d[aria-current="true"]{border-left-color:var(--d)}
+
+.stage{min-width:0}
+.stage-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.stage-head h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+.side-tag{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.side-tag.o{background:var(--o-soft);color:var(--o)}
+.side-tag.d{background:var(--d-soft);color:var(--d)}
+.board-title{color:var(--muted);font-size:15px;margin-top:4px}
+.attack{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;white-space:nowrap}
+.field-wrap{background:var(--turf);border-radius:14px;padding:8px;box-shadow:0 1px 0 var(--line)}
+svg.field{display:block;width:100%;height:auto;touch-action:manipulation}
+.tok{transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .45s}
+.tok.dim{opacity:.28}
+.tok.hl .ring{stroke:#fff;stroke-width:4}
+.tok.hl rect{stroke:#fff;stroke-width:2.5}
+.ov{transition:opacity .4s}
+.controls{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.step-dots{display:flex;gap:6px;flex:1;min-width:120px}
+.dot{flex:1;height:8px;border-radius:4px;background:var(--line);border:0;cursor:pointer;padding:0}
+.dot[aria-current="true"]{background:var(--ink)}
+.ctl{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:700}
+.ctl:hover{border-color:var(--ink)}
+.ctl[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg-tok{width:18px;height:18px;border-radius:50%;display:inline-block}
+.lg-bar{width:22px;height:7px;border-radius:2px;display:inline-block}
+
+aside.notes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px}
+.notes h4{font-family:"Bricolage Grotesque",sans-serif;font-size:16px;margin:0 0 6px}
+.notes section{margin-bottom:16px}
+.notes ul{margin:0;padding-left:18px}
+.notes li{margin:3px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.role{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:10px;padding:7px 8px;cursor:pointer;margin:2px 0}
+.role:hover{border-color:var(--line)}
+.role[aria-pressed="true"]{border-color:var(--ink);background:var(--bg)}
+.role .key{flex:0 0 auto;min-width:30px;height:26px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:13px;padding:0 7px}
+.role b{display:block;font-size:15px}
+.role span.t{font-size:14px;color:var(--muted);line-height:1.4}
+.coach{border-left:4px solid var(--disc);padding:8px 12px;background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.coach h4{margin-bottom:4px}
+.derived{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px}
+
+/* lower sections */
+.band{padding:40px 0;border-top:1px solid var(--line)}
+.band h2{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.band > .wrap > p.lede{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.finder{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.sit{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.sit:hover{border-color:var(--ink)}
+.sit .ans{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:19px}
+.sit .ans.o{color:var(--o)}.sit .ans.d{color:var(--d)}
+.sit .q{color:var(--muted);font-size:15px}
+
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.calls dl{margin:0}
+.calls dt{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px;margin-top:14px}
+.calls dd{margin:4px 0 0;color:var(--ink)}
+.calls dd ul{margin:0;padding-left:18px}
+.rule2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.rule2 div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px}
+.rule2 b{display:block}
+
+.roster-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.lookup{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pbtn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;cursor:pointer;font-weight:700;font-size:15px}
+.pbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.assign{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:120px}
+.assign h3{font-size:22px;margin-bottom:8px}
+.assign ul{margin:0;padding-left:18px}
+.assign .empty{color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Bricolage Grotesque",sans-serif;font-size:15px}
+td.lbl{color:var(--muted);white-space:nowrap}
+.tbl-scroll{overflow-x:auto;margin-bottom:22px}
+mark{background:var(--disc);color:#14233F;border-radius:3px;padding:0 3px}
+.foot{color:var(--muted);font-size:14px;margin-top:6px}
+.foot p{margin:4px 0}
+footer{padding:26px 0 40px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+/* mobile */
+@media (max-width:1080px){
+  .board-shell{grid-template-columns:minmax(0,1fr) 320px}
+  nav.plays{grid-column:1 / -1;position:static;display:flex;gap:16px;overflow-x:auto;padding-bottom:4px}
+  .group{margin:0;flex:0 0 auto}
+  .group .list{display:flex;gap:4px}
+  .play-btn{border-left:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;white-space:nowrap}
+  .play-btn.o[aria-current="true"]{border-bottom-color:var(--o)}
+  .play-btn.d[aria-current="true"]{border-bottom-color:var(--d)}
+  .play-btn small{display:none}
+}
+@media (max-width:760px){
+  .board-shell{grid-template-columns:minmax(0,1fr)}
+  .calls,.roster-grid{grid-template-columns:1fr}
+  .wrap{padding:0 14px}
+}
+
+/* tracker */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:7px 14px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button.o[aria-pressed="true"]{background:var(--o);color:#fff}
+.seg button.d[aria-pressed="true"]{background:var(--d);color:#fff}
+.sync{font-size:14px;color:var(--muted);margin:-8px 0 18px}
+.trk-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.trk-top select,.trk-top input,.builder select,.builder input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.score{margin-left:auto;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:30px;letter-spacing:-.02em;display:flex;gap:10px;align-items:baseline}
+.score small{font-family:"Atkinson Hyperlegible",sans-serif;font-weight:400;font-size:14px;color:var(--muted)}
+.trk-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.builder,.log{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.builder h3,.log h3{font-size:20px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.row .lbl{font-size:14px;color:var(--muted);margin-right:2px}
+.mini{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 10px;font-size:14px;cursor:pointer}
+.mini:hover{border-color:var(--ink)}
+.pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:8px 0}
+.pc{position:relative;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pc .n{font-weight:400;font-size:13px;color:var(--muted);background:var(--panel);border-radius:999px;padding:0 7px;min-width:22px;text-align:center}
+.pc[aria-pressed="true"]{background:var(--disc);border-color:var(--ink);color:#14233F}
+.pc[aria-pressed="true"] .n{background:#fff;color:#14233F}
+.pc.last::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--d)}
+.selc{font-size:14px;color:var(--muted)}
+.selc.ok{color:var(--ink);font-weight:700}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.res button{border:0;border-radius:12px;padding:12px;font-weight:700;font-size:17px;cursor:pointer;color:#fff}
+.res .us{background:var(--turf)}
+.res .them{background:var(--d)}
+.res button:disabled{opacity:.4;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.log ol{margin:0;padding-left:0;list-style:none;max-height:460px;overflow:auto}
+.log li{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.log li .who{display:block;font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:4px}
+.pill.o{background:var(--o-soft);color:var(--o)}.pill.d{background:var(--d-soft);color:var(--d)}
+.pill.w{background:#D9F2DF;color:#1E5A2E}.pill.l{background:var(--bg);color:var(--muted)}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;padding:4px 0;font-size:14px}
+/* insights */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.kpi span{font-size:14px;color:var(--muted)}
+.take{background:var(--panel);border-left:4px solid var(--disc);border-radius:0 12px 12px 0;padding:10px 14px;margin-bottom:24px}
+.take ul{margin:0;padding-left:18px}
+.ins-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.bars{display:flex;flex-direction:column;gap:6px;position:relative}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px}
+.bar .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:18px;background:var(--bg);border-radius:4px;position:relative;display:flex;overflow:visible}
+.bar .o{background:var(--o);height:100%}
+.bar .d{background:var(--d);height:100%}
+.bar .avg{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--ink);opacity:.5}
+.bar .ct{text-align:right;color:var(--muted)}
+.bar.flag-hi .nm{color:var(--d)}
+.bar.flag-lo .nm{color:var(--o)}
+.empty-ins{color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:18px}
+.badge-rec{font-size:13px;color:var(--muted)}
+@media (max-width:760px){
+  .trk-grid,.ins-grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .score{margin-left:0;width:100%}
+}
+
+@media (prefers-reduced-motion: reduce){ .tok,.ov{transition:none} }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <div class="mark">she<span>.</span>she</div>
+    <p><strong>Impact Ladies 2027 playbook.</strong> Pick a play, step through each board, and tap a role to see who does what.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap board-shell">
+  <nav class="plays" aria-label="Plays" id="nav"></nav>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div>
+        <span class="side-tag" id="sideTag"></span>
+        <h2 id="playName"></h2>
+        <div class="board-title" id="boardTitle"></div>
+      </div>
+      <div class="attack" id="attack"></div>
+    </div>
+    <div class="field-wrap">
+      <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
+    </div>
+    <div class="controls">
+      <button class="ctl" id="prev" aria-label="Previous step">Back</button>
+      <div class="step-dots" id="dots" role="tablist" aria-label="Steps"></div>
+      <button class="ctl" id="next" aria-label="Next step">Next</button>
+      <button class="ctl" id="auto" aria-pressed="false">Play through</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</div>
+
+<section class="band" id="finder-band">
+  <div class="wrap">
+    <h2>Which play do we call?</h2>
+    <p class="lede">Read what the opponent is doing, then match it. Each card opens the play on the board and shows how that call has gone in logged points.</p>
+    <div class="row" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Filter situations"><button type="button" data-f="all">All</button><button type="button" class="o" data-f="O">We’re on O</button><button type="button" class="d" data-f="D">We’re on D</button></div></div>
+    <div class="finder" id="finder"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap calls">
+    <div>
+      <h2>Team rules</h2>
+      <dl>
+        <dt>Rule of 2</dt>
+        <dd>
+          <div class="rule2">
+            <div><b>On offence</b>Always be ready to catch the second disc from a huck, in case the deep cutter misses it.</div>
+            <div><b>On defence</b>Always help your deep so we have a numbers advantage against their deep cutter.</div>
+          </div>
+        </dd>
+        <dt>Disc on the sideline</dt>
+        <dd>Centre it as soon as possible, unless there’s an easy pass in front.</dd>
+        <dt>We earned the D</dt>
+        <dd>On a turnover we forced, one person immediately goes deep in case we can send a quick break.</dd>
+        <dt>Call the force</dt>
+        <dd>Everyone helps call the force (Home or Away) during Marina’s Line.</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Calls on the field</h2>
+      <dl>
+        <dt>“Fire”</dt>
+        <dd><ul><li>Switch to match D and abandon the zone.</li><li>The marker shouts the force; everyone else stands on the opposite side of the marker.</li></ul></dd>
+        <dt>“Your right / your left” on D</dt>
+        <dd><ul><li>Move quickly in that direction: an opponent is coming from there.</li><li>Raise your hand to block the disc.</li></ul></dd>
+        <dt>“Your right / your left” on O</dt>
+        <dd>The disc is coming from that direction.</dd>
+        <dt>“Home” and “Away”</dt>
+        <dd>How we call the force. Home is the sideline where we put our bottles; Away is the other side.</dd>
+        <dt>“Smiley”</dt>
+        <dd>The player marked with a smiley on the boards: the thrower with the disc, or the iso who caught the huck in Sarah.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Lines and roles</h2>
+    <p class="lede">Tap a name to see every job that player has in this playbook.</p>
+    <div class="roster-grid">
+      <div>
+        <div class="lookup" id="lookup"></div>
+        <div class="assign" id="assign"><p class="empty">Choose a player above.</p></div>
+      </div>
+      <div>
+        <h3 style="font-size:20px;margin-bottom:8px">Offence lines</h3>
+        <div class="tbl-scroll"><table id="linesTbl"></table></div>
+        <div class="foot">
+          <p>Reset and Pick Disc can kick-start a fast break after we force a turnover.</p>
+          <p>In front of the endzone, if there’s an easy score, anyone can pick up the disc.</p>
+        </div>
+        <h3 style="font-size:20px;margin:22px 0 8px">Marina’s Line</h3>
+        <div class="tbl-scroll"><table id="marinaTbl"></table></div>
+        <h3 style="font-size:20px;margin:6px 0 8px">D line (UP)</h3>
+        <p id="upLine" style="margin:0 0 18px"></p>
+        <h3 style="font-size:20px;margin:6px 0 8px">Wen Yan candidates</h3>
+        <p style="margin:0">Vivs, LX and Sarah. The dominant player shouts which layer is live: 1st layer is “Wen”, 2nd layer is “Yan”. Keep an eye on holes you can punish as the defence gets chaotic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tracker">
+  <div class="wrap">
+    <h2>Game day line tracker</h2>
+    <p class="lede">Log who was on the field each point, whether we started on O or D, the main call, and who scored. Counts carry across every game in the tournament and feed the insights below.</p>
+    <p class="sync" id="syncNote">Saved on this device only.</p>
+    <div class="trk-top">
+      <select id="gameSel" aria-label="Game"></select>
+      <input id="newGame" placeholder="Opponent name" aria-label="Opponent name for a new game" maxlength="40">
+      <button class="ctl" id="addGame" type="button">Start game</button>
+      <div class="score" id="score" aria-live="polite"></div>
+    </div>
+    <div class="trk-grid">
+      <div class="builder">
+        <h3>Next point</h3>
+        <div class="row"><span class="lbl">We’re on</span>
+          <div class="seg" role="group" aria-label="Offence or defence">
+            <button type="button" class="o" data-side="O">Offence</button><button type="button" class="d" data-side="D">Defence</button>
+          </div>
+        </div>
+        <div class="row" id="presets"><span class="lbl">Quick fill</span></div>
+        <div class="pchips" id="pchips"></div>
+        <div class="selc" id="selCount"></div>
+        <div class="row"><label class="lbl" for="callSel">Main call</label><select id="callSel"></select></div>
+        <div class="res">
+          <button type="button" class="us" data-r="us">We scored</button>
+          <button type="button" class="them" data-r="them">They scored</button>
+        </div>
+        <p class="hint">The number on each name is points played this game. A red dot means she played the last point. After a point, the next side flips automatically: we score, we defend.</p>
+        <div class="row"><input id="newPlayer" placeholder="Add a player" aria-label="Add a player" maxlength="24"><button class="mini" id="addPlayer" type="button">Add</button></div>
+      </div>
+      <div class="log">
+        <h3>Points this game</h3>
+        <ol id="pointLog"></ol>
+        <div class="row"><button class="linkbtn" id="undo" type="button">Undo last point</button><button class="linkbtn" id="delGame" type="button">Delete this game</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="insights">
+  <div class="wrap">
+    <h2>Insights</h2>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Insight scope">
+        <button type="button" data-scope="game">This game</button><button type="button" data-scope="all">Whole tournament</button>
+      </div>
+      <button class="mini" id="exportCsv" type="button" hidden>Download CSV</button>
+    </div>
+    <div id="insBody"></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Boards redrawn from the Impact Ladies 2027 playbook slides. Notes marked “Coach’s take” and arrows marked as drawn from notes are additions, not from the original deck.</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg";
+var W=800;
+
+/* ---------- data ---------- */
+var tri=function(a,b,c,col){return {pts:[a,b,c],col:col};};
+var PLAYS=[
+{id:"default",name:"Default",side:"O",sub:"Hex base offence",
+ aim:["Move in triangles","Keep the flow in motion"],vs:["Structured defence"],
+ coach:"Keep each triangle wide enough that one defender can’t guard two of its corners. When the disc moves, the new thrower asks for it straight back so the triangle keeps turning.",
+ boards:[
+  {t:"Disc in the middle",S:[.283,.5],o:{2:[.283,.144],3:[.161,.835],4:[.476,.501],5:[.615,.835],6:[.615,.155],7:[.731,.501]},
+   tris:[tri("6","4","7","g"),tri("4","7","5","b")],
+   notes:["Static set with the disc in the middle.","(4) is the initiator.","Whichever side (4) attacks, that side moves in motion.","Throwers ask for the disc again after passing."],
+   roles:[{k:"4",label:"Initiator",t:"Makes the first move; the side 4 attacks starts rotating.",ids:["o4"]},
+          {k:"6·4·7",label:"Upper triangle",t:"Rotates when 4 attacks this side.",ids:["o6","o4","o7"]},
+          {k:"4·7·5",label:"Lower triangle",t:"Rotates when 4 attacks this side.",ids:["o4","o7","o5"]}]},
+  {t:"Disc on the sideline",S:[.255,.877],o:{2:[.255,.155],3:[.098,.501],4:[.426,.501],5:[.589,.862],6:[.705,.501],7:[.589,.155]},
+   tris:[tri("2","3","4","g"),tri("4","6","5","b")],
+   notes:["Same principles with the disc on the sideline: centre it when you can.","(4) still initiates; the side 4 attacks moves in motion.","Throwers ask for the disc again after passing."],
+   roles:[{k:"4",label:"Initiator",t:"Starts the motion from the middle.",ids:["o4"]},
+          {k:"2·3·4",label:"Handler-side triangle",t:"Gives the sideline thrower an easy way back to the centre.",ids:["o2","o3","o4"]},
+          {k:"4·6·5",label:"Downfield triangle",t:"Attacks open space toward the disc side.",ids:["o4","o6","o5"]}]}
+ ]},
+{id:"izzy",name:"Izzy",side:"O",sub:"Zone offence",
+ aim:["Attack pockets","Stretch the defence"],vs:["Zone defence"],
+ coach:"Pockets open when the cup shifts. Catch, look through the cup first, then swing. Crash cuts only work at full speed: jogging into the gap gives the cup time to close.",
+ boards:[
+  {t:"Shape against the zone",S:[.178,.857],o:{2:[.107,.517],3:[.201,.22],4:[.288,.521],5:[.492,.72],6:[.462,.138],7:[.725,.228]},
+   d:[["r",.159,.738,.096,346],["p",.297,.703,.072,231],["p",.363,.482,.072,65],["p",.617,.466,.072,65],["p",.485,.83,.072,87],["p",.368,.812,.072,260],["p",.268,.34,.072,9]],
+   notes:["Attack within your triangle; the open side goes first.","Make yourself annoying to draw the defence’s attention and disrupt them.","Be braver about running through beyond the defence (crash)."]},
+  {t:"Triangles link handlers and cutters",S:[.178,.857],o:{2:[.107,.517],3:[.201,.22],4:[.288,.521],5:[.451,.802],6:[.462,.138],7:[.725,.228]},
+   d:[["r",.159,.738,.096,346],["p",.297,.703,.072,231],["p",.363,.482,.072,65],["p",.617,.466,.072,65],["p",.485,.83,.072,87],["p",.338,.812,.072,260],["p",.268,.34,.072,9]],
+   tris:[tri("2","S","4","b"),tri("2","3","4","g"),tri("3","6","4","b"),tri("4","S","5","g")],
+   notes:["Handlers and cutters are connected through different triangles.","Cutters: when the disc is near your area, help out within your triangle.","Not active yet? Hold the shape and adjust your distance to drag the defence out.","Handlers: look for passes beyond the lines and chances to flip the field."],
+   roles:[{k:"4",label:"Hub",t:"Sits in every triangle; the main pocket target.",ids:["o4"]},
+          {k:"2·3",label:"Handlers",t:"Swing to flip the field and look past the lines.",ids:["o2","o3","S"]},
+          {k:"5·6",label:"Wings",t:"Help within your triangle when the disc is close; stretch when it isn’t.",ids:["o5","o6"]},
+          {k:"7",label:"Deep",t:"Hold depth so the zone can’t collapse.",ids:["o7"]}]}
+ ]},
+{id:"lx",name:"LX",side:"O",sub:"Endzone play",zoom:true,
+ aim:["Attack the open side","Open up the front poach"],vs:["Close to their endzone"],
+ coach:"Timing is everything: 4 goes when Smiley is set and looking, not before. 5, 6 and 7 being at the back line is what keeps the attacking point empty, so don’t drift into it.",
+ boards:[
+  {t:"Middle: first move",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
+   box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
+   paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]]}],
+   notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back of the field, ready to go into Default."],
+   roles:[{k:"4",label:"Initiator",t:"First cut, across the front of Smiley into the attacking point.",ids:["o4"]},
+          {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
+  {t:"Middle: keep them busy",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
+   box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
+   paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]]}],
+   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up or starts handler movement, clear out and return to the starting shape.","Keep moving like Default to create options while watching the handlers."],
+   roles:[{k:"5·6·7",label:"Back line",t:"Occupy your defender; move like Default.",ids:["o5","o6","o7"]},
+          {k:"S",label:"Handler",t:"If she squares up, cutters clear and reset the shape.",ids:["S"]}]},
+  {t:"Sideline: first move",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+   d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
+   box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
+   paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
+   notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back, ready to go into Default."],
+   roles:[{k:"4",label:"Initiator",t:"First cut toward the sideline attacking point.",ids:["o4"]},
+          {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
+  {t:"Sideline: reset or re-centre",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+   d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
+   box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
+   paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
+   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX (Middle)."]}
+ ]},
+{id:"sarah",name:"Sarah",side:"O",sub:"Transition play",
+ aim:["Create space for the iso"],vs:["Opponents lagging behind"],
+ coach:"The 1v1 is the whole point, so everyone else stays out of Smiley’s space. By stall 5 the dump should already be there, so the iso never has to force it.",
+ boards:[
+  {t:"Fast break: the iso has the huck",S:[.777,.494],o:{2:[.283,.144],3:[.244,.786],4:[.38,.479],5:[.556,.866],6:[.556,.144],7:[.632,.495]},
+   notes:["Activated when we get a fast break from a turnover or a huck.","Our iso has caught the huck.","Smiley is the iso."],
+   roles:[{k:"S",label:"Smiley (iso)",t:"Caught the huck; uses the space to win the 1v1.",ids:["S"]}]},
+  {t:"Give her space, stay behind the disc",S:[.777,.494],o:{2:[.283,.144],3:[.244,.786],4:[.38,.479],5:[.556,.866],6:[.556,.144],7:[.632,.495]},
+   notes:["“7” is whoever is nearest to Smiley.","Smiley uses the huge space to beat her defender 1v1.","Everyone else slowly moves up in support while deliberately staying behind the disc.","Be ready for the dump or swing as the count reaches stall 5."],
+   roles:[{k:"S",label:"Smiley (iso)",t:"Attack the 1v1.",ids:["S"]},
+          {k:"7",label:"Nearest support",t:"Whoever is closest to Smiley becomes 7.",ids:["o7"]},
+          {k:"2–6",label:"Trailers",t:"Move up slowly, stay behind the disc.",ids:["o2","o3","o4","o5","o6"]}]},
+  {t:"7 sprints in for the dump",zoom:true,S:[.52,.7],o:{7:[.573,.924]},
+   d:[["r",.473,.647,.025,315],["p",.687,.935,.028,152]],
+   paths:[{p:[[.573,.924],[.555,.85],[.534,.768]]}],
+   notes:["Smiley is the player who caught the huck.","7 sprints hard toward Smiley to get the dump."]},
+  {t:"Give-and-go to the breakside",zoom:true,S:[.489,.67],discAt:"7",o:{7:[.524,.878]},
+   d:[["r",.519,.729,.025,315],["p",.49,.826,.028,152]],
+   box:{x:.63,y:.09,w:.33,h:.43,l:"Attacking point"},
+   paths:[{p:[[.489,.67],[.435,.643],[.24,.464],[.599,.441]]}],
+   notes:["Once 7 has the dump, Smiley cuts hard to the breakside.","If 7 pump-fakes Smiley, cut and commit hard to the open side."]}
+ ]},
+{id:"wenyan",name:"Wen Yan",side:"O",sub:"Dominator",
+ aim:["Bulldoze"],vs:["Poachy defence","A mismatch"],
+ intro:"Candidates: Vivs, LX, Sarah. The dominant player shouts which layer is live: 1st layer “Wen”, 2nd layer “Yan”.",
+ coach:"Agree the cutting order before the point starts. Three looks per cutter, then reset to 2: counting keeps it disciplined and stops one tired cutter going forever.",
+ boards:[
+  {t:"Set-up: two layers",S:[.137,.496],o:{2:[.057,.146],3:[.336,.356],4:[.405,.362],5:[.485,.368],6:[.587,.124],7:[.696,.128]},
+   d:[["r",.194,.434,.096,42],["p",.126,.188,.072,125],["p",.703,.24,.072,172],["p",.582,.242,.072,180],["p",.4,.488,.072,180],["p",.314,.453,.072,209],["p",.489,.49,.072,347]],
+   zones:[{x:.254,c:"#111",l:"Black line"},{x:.53,c:"#25C3D9",l:"Blue line ≈ halfway"}],
+   notes:["The disc can be anywhere.","The field is split by the blue and black dotted lines; the blue line is roughly the middle of the field.","After Smiley passes, get the disc back again."],
+   roles:[{k:"S",label:"Smiley (dominator)",t:"Throws, then gets it straight back.",ids:["S"]},
+          {k:"2",label:"Reset",t:"Smiley’s reset after a failed run of cuts.",ids:["o2"]},
+          {k:"3·4·5",label:"Wen (1st layer)",t:"Cut in agreed order.",ids:["o3","o4","o5"]},
+          {k:"6·7",label:"Yan (2nd layer)",t:"Live when “Yan” is called.",ids:["o6","o7"]}]},
+  {t:"Cut in turn, reset after three",S:[.137,.496],o:{2:[.057,.146],3:[.336,.356],4:[.405,.362],5:[.485,.368],6:[.587,.124],7:[.696,.128]},
+   d:[["r",.194,.434,.096,42],["p",.126,.188,.072,125],["p",.703,.24,.072,172],["p",.582,.242,.072,180],["p",.4,.488,.072,180],["p",.314,.453,.072,209],["p",.489,.49,.072,347]],
+   zones:[{x:.254,c:"#111",l:"Black line"},{x:.53,c:"#25C3D9",l:"Blue line ≈ halfway"}],
+   paths:[{p:[[.137,.496],[.075,.22]],derived:1},{p:[[.336,.356],[.24,.62]],derived:1}],
+   derivedNote:true,
+   notes:["With Smiley on the disc, the Wen layer agrees who cuts first, second and third.","If the first cutter’s three attempts fail, Smiley resets to 2 and gets the disc back.","Then it’s the second cutter’s turn to keep cutting.","Repeat until we pass the blue line (halfway), or until “Yan” is called."],
+   roles:[{k:"S",label:"Smiley",t:"Reset to 2 after three failed attempts, then get it back.",ids:["S","o2"]},
+          {k:"3·4·5",label:"Wen cutters",t:"One at a time, up to three attempts each.",ids:["o3","o4","o5"]}]},
+  {t:"Yan: under, deep, and the hole",S:[.137,.496],o:{2:[.057,.146],3:[.336,.356],4:[.405,.362],5:[.485,.368],6:[.587,.124],7:[.696,.128]},
+   d:[["r",.194,.434,.096,42],["p",.126,.188,.072,125],["p",.703,.24,.072,172],["p",.582,.242,.072,180],["p",.4,.488,.072,180],["p",.314,.453,.072,209],["p",.489,.49,.072,347]],
+   zones:[{x:.254,c:"#111",l:"Black line"},{x:.53,c:"#25C3D9",l:"Blue line ≈ halfway"}],
+   paths:[{p:[[.696,.128],[.62,.42]],derived:1},{p:[[.587,.124],[.66,.05],[.9,.06]],derived:1},{p:[[.405,.362],[.56,.2]],derived:1,alt:1}],
+   derivedNote:true,
+   notes:["7 cuts under, 6 runs deep.","Someone from Wen watches for holes and attacks the space 6 and 7 leave.","Smiley takes the easier pass."],
+   roles:[{k:"7",label:"Under",t:"Cuts back toward the disc.",ids:["o7"]},
+          {k:"6",label:"Deep",t:"Takes her defender deep.",ids:["o6"]},
+          {k:"Wen",label:"Hole attacker",t:"Punishes the space left behind.",ids:["o3","o4","o5"]}]}
+ ]},
+{id:"marina",name:"Marina’s Line",side:"D",sub:"Zone defence",
+ aim:["Bait the big throws and trap the opponent"],vs:["Cutters who aren’t comfortable throwing"],
+ coach:"Chasers rotate by proximity, so say it out loud (“I’ve got stall!”) and two people never mark at once. The trap only works if the wings stay disciplined: biting early on a short pass opens the space over the top.",
+ boards:[
+  {t:"Overview: guide it to the sideline",S:[.199,.479],o:{2:[.199,.144],3:[.199,.813],4:[.515,.479],5:[.394,.688],6:[.476,.202],7:[.807,.466]},
+   d:[["r",.223,.369,.096,29],["r",.301,.53,.092,88],["r",.245,.249,.118,202],["p",.438,.466,.072,266],["p",.394,.203,.072,24],["p",.415,.814,.072,135],["p",.694,.455,.072,43]],
+   zones:[{x:.338,c:"#25C3D9"},{x:.613,c:"#25C3D9"}],
+   notes:["Guide the disc toward the sideline.","The chasers (red) take turns stalling based on who is nearest."],
+   roles:[{k:"Cup",label:"Chasers",t:"Three players around the disc; nearest one stalls.",ids:["d0","d1","d2"]},
+          {k:"SD",label:"Short deep",t:"Sits in the middle behind the cup.",ids:["d3"]},
+          {k:"W",label:"Wings",t:"One open side, one break side.",ids:["d4","d5"]},
+          {k:"D",label:"Deep",t:"Last line against the big throw.",ids:["d6"]}]},
+  {t:"Disc in the centre",S:[.199,.479],o:{2:[.199,.144],3:[.199,.813]},
+   d:[["r",.258,.416,.096,36],["b",.31,.589,.092,88],["p",.245,.269,.118,218]],
+   notes:["Wing (break side) can sag a bit.","Wing (open side) watches the open space for looping throws or an easy forward pass."],
+   roles:[{k:"Red",label:"Stall",t:"Stall and cover the inside throws.",ids:["d0"]},
+          {k:"Blue",label:"Open",t:"Cover the open throw; let it go to the sideline.",ids:["d1"]},
+          {k:"Pink",label:"Dump",t:"Spot and cut off the easy dump.",ids:["d2"]}]},
+  {t:"Disc on the “Fore” sideline",S:[.19,.818],o:{2:[.164,.526],3:[.158,.294]},
+   d:[["r",.325,.77,.096,45],["b",.191,.704,.092,10],["p",.142,.589,.118,218]],
+   notes:["Wing (break side) can load nearer to 3.","Wing (open side) watches the open space for mid throws."],
+   roles:[{k:"Blue",label:"Stall",t:"Stall and cover the inside throws.",ids:["d1"]},
+          {k:"Red",label:"Open",t:"Cover the open throw; let it go to the sideline.",ids:["d0"]},
+          {k:"Pink",label:"Dump",t:"Spot and cut off the easy dump.",ids:["d2"]}]},
+  {t:"Disc on the “Back” sideline",S:[.173,.113],o:{2:[.173,.472],3:[.199,.813]},
+   d:[["r",.299,.139,.096,94],["b",.209,.403,.092,45],["p",.209,.229,.118,312]],
+   notes:["Wing (open side) can load nearer to 3.","Wing (break side) watches the break space for mid throws."],
+   roles:[{k:"Pink",label:"Stall",t:"Stall and cover the inside throws.",ids:["d2"]},
+          {k:"Red",label:"Open",t:"Cover the open throw; let it go to the sideline.",ids:["d0"]},
+          {k:"Blue",label:"Dump",t:"Spot and cut off the easy dump.",ids:["d1"]}]}
+ ]},
+{id:"amy",name:"Amy",side:"D",sub:"Clamp defence",
+ coach:"Both versions live or die on talk. Name the lane you’re clogging (“I’m in the lane on 6”) so the defender behind you knows whether to front or play deep.",
+ boards:[
+  {t:"Against a vertical stack",S:[.208,.609],o:{2:[.199,.144],3:[.444,.46],4:[.554,.46],5:[.665,.46],6:[.775,.46],7:[.885,.46]},
+   d:[["r",.281,.633,.096,92],["p",.263,.287,.072,324],["p",.373,.479,.072,266],["p",.517,.258,.072,330],["p",.533,.637,.072,178],["p",.775,.662,.072,178],["p",.86,.314,.072,220]],
+   aim:["Throw off the cutters’ flow"],vs:["Inexperienced teams","Rigid teams"],
+   notes:["Clamp against the vert stack.","Plenty of communication among the defenders.","It’s another variation of zone defence."]},
+  {t:"Against a horizontal stack, disc in the middle",S:[.199,.479],o:{2:[.199,.144],3:[.199,.813],4:[.532,.813],5:[.532,.573],6:[.532,.333],7:[.532,.13]},
+   d:[["r",.281,.479,.096,92],["p",.286,.279,.072,231],["p",.297,.699,.072,313],["p",.421,.291,.072,75],["p",.432,.65,.072,103],["p",.592,.742,.072,90],["p",.612,.212,.072,90]],
+   aim:["Throw off the cutters’ flow","Clog the passing lanes"],vs:["Handler-dominant teams","Windier conditions"],
+   notes:["Clamp against the ho stack.","Plenty of communication among the defenders.","It’s a 1.5 defence."]},
+  {t:"Against a horizontal stack, disc on the sideline",S:[.199,.871],o:{2:[.199,.517],3:[.199,.212],4:[.512,.831],5:[.512,.622],6:[.512,.431],7:[.431,.21]},
+   d:[["r",.302,.869,.096,102],["p",.286,.279,.072,231],["p",.297,.568,.072,270],["p",.421,.471,.072,55],["p",.432,.748,.072,55],["p",.598,.693,.072,66],["p",.576,.335,.072,50]],
+   aim:["Throw off the cutters’ flow","Clog the passing lanes"],vs:["Handler-dominant teams","Windier conditions"],
+   notes:["The shape shifts with the disc toward the sideline.","Plenty of communication among the defenders.","It’s a 1.5 defence."]}
+ ]}
+];
+
+var SITUATIONS=[
+ {q:"They play a structured person defence",a:"default"},
+ {q:"They play a zone",a:"izzy"},
+ {q:"We’re right in front of their endzone",a:"lx"},
+ {q:"Fast break after a turnover or huck, their D is lagging",a:"sarah"},
+ {q:"Their D is poachy, or we have a mismatch",a:"wenyan"},
+ {q:"Their cutters aren’t comfortable throwing",a:"marina"},
+ {q:"They run a vert stack and look inexperienced or rigid",a:"amy",b:0},
+ {q:"They’re handler-dominant in a ho stack, or it’s windy",a:"amy",b:1},
+ {q:"Our zone is getting beaten and we need to switch to person D",call:"“Fire”",t:"Match D. The marker shouts the force; everyone else sets up on the opposite side."}
+];
+
+var LINES={cols:["BabyMonster","NewJeans"],rows:[
+ ["Reset",["Suet","LX"],["Angel","PY"]],
+ ["Pick Disc",["LX","Vivs"],["PY","Vivs"]],
+ ["1st Cut",["Jess","Elvy"],["Sarah","LX"]],
+ ["Next Cut",["Clarine","QN"],["Wan Yi","Khei"]]]};
+var MARINA=[["Cup",["Wan Yi","Khei","Angel","QN"]],["Short deep",["Vivs","Angel"]],["Wing (open)",["LX","Clarine"]],["Wing (break)",["Sarah","Jess"]],["Deep",["PY","Sarah"]]];
+var UP=["Angel","Elvy","Jess","Khei","LX","Sarah","Vivs","Wan Yi"];
+var WENYAN=["Vivs","LX","Sarah"];
+
+/* ---------- state ---------- */
+var cur={p:0,b:0,role:-1};
+var autoTimer=null;
+var nodes={};var currentZoom=null;
+var svg=document.getElementById("field");
+
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+
+function board(){var p=PLAYS[cur.p];return p.boards[cur.b];}
+function isZoom(b,p){return !!(b.zoom||p.zoom);}
+function H(z){return z?508:500;}
+
+/* ---------- field ---------- */
+var layers={};
+function drawField(z){
+  svg.innerHTML="";nodes={};currentZoom=z;
+  var hh=H(z);svg.setAttribute("viewBox","0 0 "+W+" "+hh);
+  var defs=el("defs",{},svg);
+  var mk=el("marker",{id:"arr",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
+  el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#7CF29A"},mk);
+  var mk2=el("marker",{id:"arr2",viewBox:"0 0 10 10",refX:"8",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"},defs);
+  el("path",{d:"M0,0 L10,5 L0,10 z",fill:"#FFE58A"},mk2);
+  var g=el("g",{},svg);
+  el("rect",{x:0,y:0,width:W,height:hh,fill:"#2E6A3E",rx:8},g);
+  if(!z){
+    for(var i=0;i<10;i++) if(i%2) el("rect",{x:i*80,y:0,width:80,height:hh,fill:"#2A6139"},g);
+    el("rect",{x:10,y:10,width:W-20,height:hh-20,fill:"none",stroke:"#F4F7F2","stroke-width":2.5,opacity:.85},g);
+    el("rect",{x:W-48,y:10,width:38,height:hh-20,fill:"#ffffff",opacity:.07},g);
+    el("line",{x1:W-48,y1:10,x2:W-48,y2:hh-10,stroke:"#F4F7F2","stroke-width":2,opacity:.85},g);
+    el("rect",{x:10,y:10,width:38,height:hh-20,fill:"#ffffff",opacity:.07},g);
+    el("line",{x1:48,y1:10,x2:48,y2:hh-10,stroke:"#F4F7F2","stroke-width":2,opacity:.85},g);
+    el("line",{x1:W/2,y1:10,x2:W/2,y2:hh-10,stroke:"#F4F7F2","stroke-width":1,"stroke-dasharray":"2 8",opacity:.5},g);
+    var t=el("text",{x:W-29,y:hh/2,fill:"#F4F7F2",opacity:.6,"font-size":13,"text-anchor":"middle",transform:"rotate(90 "+(W-29)+" "+hh/2+")","font-family":"Atkinson Hyperlegible, sans-serif"},g);t.textContent="their endzone";
+  } else {
+    var gl=.6*hh;
+    el("rect",{x:0,y:0,width:W,height:gl,fill:"#3B7E4C",rx:8},g);
+    for(var j=0;j<14;j++) el("line",{x1:40+j*60,y1:0,x2:j*60-60,y2:gl,stroke:"#ffffff",opacity:.05,"stroke-width":14},g);
+    el("line",{x1:0,y1:gl,x2:W,y2:gl,stroke:"#F4F7F2","stroke-width":3},g);
+    [[6,6,1],[W-6,6,-1],[6,gl,1],[W-6,gl,-1]].forEach(function(c){
+      el("path",{d:"M"+c[0]+","+(c[1]-11)+" l"+(14*c[2])+",11 l"+(-14*c[2])+",11 z",fill:"#F2703A"},g);});
+    var t2=el("text",{x:26,y:gl/2,fill:"#F4F7F2",opacity:.75,"font-size":18,"font-weight":700,"text-anchor":"middle",transform:"rotate(-90 26 "+gl/2+")","font-family":"Bricolage Grotesque, sans-serif"},g);t2.textContent="endzone";
+  }
+  layers.ov=el("g",{},svg);layers.def=el("g",{},svg);layers.tok=el("g",{},svg);
+}
+
+function P(pt,z){return [pt[0]*W,pt[1]*H(z)];}
+
+function posOf(b,id,z){
+  if(id==="S") return P(b.S,z);
+  var n=id.slice(1);if(b.o&&b.o[n]) return P(b.o[n],z);return null;
+}
+
+function renderOverlays(b,p,z){
+  var ov=layers.ov;ov.innerHTML="";
+  var g=el("g",{"class":"ov",opacity:0},ov);
+  (b.zones||[]).forEach(function(zn){
+    var x=zn.x*W;
+    el("line",{x1:x,y1:6,x2:x,y2:H(z)-6,stroke:zn.c,"stroke-width":4,"stroke-dasharray":"2 9","stroke-linecap":"round"},g);
+    if(zn.l){var t=el("text",{x:x+8,y:H(z)-16,fill:"#F4F7F2","font-size":13,"font-family":"Atkinson Hyperlegible, sans-serif"},g);t.textContent=zn.l;}
+  });
+  if(b.box){
+    var bx=b.box, x=bx.x*W,y=bx.y*H(z),w=bx.w*W,hh=bx.h*H(z);
+    el("rect",{x:x,y:y,width:w,height:hh,fill:"#7CF29A","fill-opacity":.13,stroke:"#7CF29A","stroke-width":2,"stroke-dasharray":"6 4",rx:6},g);
+    var t=el("text",{x:x+w/2,y:y+hh/2+5,fill:"#C9FFD7","font-size":14,"font-weight":700,"text-anchor":"middle","font-family":"Atkinson Hyperlegible, sans-serif"},g);t.textContent=bx.l;
+  }
+  (b.tris||[]).forEach(function(tr){
+    var pts=tr.pts.map(function(id){return posOf(b,id==="S"?"S":"o"+id,z);});
+    if(pts.some(function(q){return !q;}))return;
+    el("polygon",{points:pts.map(function(q){return q.join(",");}).join(" "),fill:tr.col==="g"?"#7CF29A":"#7FD3FF","fill-opacity":.1,stroke:tr.col==="g"?"#7CF29A":"#7FD3FF","stroke-width":2.5,"stroke-dasharray":"7 6","stroke-linejoin":"round"},g);
+  });
+  (b.paths||[]).forEach(function(pa){
+    var pts=pa.p.map(function(q){return P(q,z).join(",");}).join(" ");
+    var col=pa.derived?"#FFE58A":"#7CF29A";
+    el("polyline",{points:pts,fill:"none",stroke:col,"stroke-width":3,"stroke-dasharray":pa.alt?"2 7":"8 6","stroke-linecap":"round","stroke-linejoin":"round","marker-end":pa.derived?"url(#arr2)":"url(#arr)"},g);
+  });
+  requestAnimationFrame(function(){requestAnimationFrame(function(){g.setAttribute("opacity",1);});});
+}
+
+function upsert(key,parent,build){
+  var n=nodes[key];
+  if(!n){n=build();n.dataset.key=key;n.style.opacity=0;parent.appendChild(n);nodes[key]=n;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){n.style.opacity="";});});}
+  n.dataset.live="1";return n;
+}
+
+function renderTokens(b,p,z){
+  for(var k in nodes) nodes[k].dataset.live="0";
+  var ours=p.side==="O";
+  var cw=svg.clientWidth||800; var sc=(z?.8:1)*(cw<560?1.35:1);
+  /* defenders (bars) */
+  (b.d||[]).forEach(function(d,i){
+    var key="d"+i;
+    var colr={r:"#E0412F",b:"#25C3D9",p:"#D63DC6"}[d[0]];
+    var n=upsert(key,layers.def,function(){
+      var g=document.createElementNS(NS,"g");g.setAttribute("class","tok");
+      var inner=el("g",{},g);
+      el("rect",{x:-30,y:-5,width:60,height:10,rx:2},inner);
+      return g;});
+    var c=P([d[1],d[2]],z), len=Math.max(d[3]*W,z?24:38);
+    var inner=n.firstChild, r=inner.firstChild;
+    var th=ours?8:11;
+    r.setAttribute("x",-len/2);r.setAttribute("width",len);r.setAttribute("y",-th/2);r.setAttribute("height",th);
+    r.setAttribute("fill",colr);r.setAttribute("stroke",ours?"none":"#1b1b1b");r.setAttribute("stroke-width",ours?0:1.2);
+    r.setAttribute("opacity",ours?.85:1);
+    n.style.transform="translate("+c[0]+"px,"+c[1]+"px) rotate("+d[4]+"deg)";
+  });
+  /* numbered players */
+  Object.keys(b.o||{}).forEach(function(num){
+    var key="o"+num;
+    var n=upsert(key,layers.tok,function(){
+      var g=document.createElementNS(NS,"g");g.setAttribute("class","tok");g.setAttribute("tabindex","-1");
+      el("circle",{r:16,"class":"ring"},g);
+      var t=el("text",{"text-anchor":"middle",y:6,"font-size":17,"font-weight":700,"font-family":"Atkinson Hyperlegible, sans-serif"},g);t.textContent=num;
+      return g;});
+    var c=P(b.o[num],z);
+    var ring=n.firstChild;
+    ring.setAttribute("fill",ours?"#F2C230":"#F2C230");ring.setAttribute("fill-opacity",ours?1:.55);
+    ring.setAttribute("stroke",ours?"#14233F":"#F2C230");ring.setAttribute("stroke-width",ours?2:2);
+    n.lastChild.setAttribute("fill","#14233F");
+    n.style.transform="translate("+c[0]+"px,"+c[1]+"px) scale("+sc+")";
+  });
+  /* smiley */
+  if(b.S){
+    var n=upsert("S",layers.tok,function(){
+      var g=document.createElementNS(NS,"g");g.setAttribute("class","tok");
+      el("circle",{r:18,fill:"#FFFFFF",stroke:"#14233F","stroke-width":2,"class":"ring"},g);
+      el("circle",{cx:-6,cy:-4,r:2.4,fill:"#14233F"},g);el("circle",{cx:6,cy:-4,r:2.4,fill:"#14233F"},g);
+      el("path",{d:"M-8,5 Q0,13 8,5",fill:"none",stroke:"#14233F","stroke-width":2.2,"stroke-linecap":"round"},g);
+      return g;});
+    var c=P(b.S,z);n.style.transform="translate("+c[0]+"px,"+c[1]+"px) scale("+sc+")";
+  }
+  /* disc glyph */
+  var holder=b.discAt?("o"+b.discAt):"S";
+  var hp=holder==="S"?b.S:(b.o&&b.o[b.discAt]);
+  if(hp){
+    var dn=upsert("disc",layers.tok,function(){
+      var g=document.createElementNS(NS,"g");g.setAttribute("class","tok");
+      el("ellipse",{rx:10,ry:5,fill:"#FFFFFF",stroke:"#14233F","stroke-width":1.5},g);
+      el("ellipse",{rx:5,ry:2.2,fill:"none",stroke:"#14233F","stroke-width":1},g);
+      return g;});
+    var c2=P(hp,z);dn.style.transform="translate("+(c2[0]+18*sc)+"px,"+(c2[1]-18*sc)+"px)";
+  }
+  for(var k in nodes){ if(nodes[k].dataset.live==="0"){ (function(key){var nn=nodes[key];nn.style.opacity=0;delete nodes[key];setTimeout(function(){if(nn.parentNode)nn.parentNode.removeChild(nn);},450);})(k); } }
+  applyHighlight();
+}
+
+function applyHighlight(){
+  var b=board();var role=(b.roles||[])[cur.role];
+  var ids=role?role.ids:null;
+  for(var k in nodes){
+    var n=nodes[k];n.classList.remove("hl","dim");
+    if(ids){ if(ids.indexOf(k)>=0) n.classList.add("hl"); else if(k!=="disc") n.classList.add("dim"); }
+  }
+}
+
+/* ---------- panels ---------- */
+function renderNav(){
+  var nav=document.getElementById("nav");nav.innerHTML="";
+  [["O","Offence","var(--o)"],["D","Defence","var(--d)"]].forEach(function(grp){
+    var g=h("div","group");var h3=h("h3");var sw=h("span","swatch");sw.style.background=grp[2];h3.appendChild(sw);h3.appendChild(document.createTextNode(grp[1]));g.appendChild(h3);
+    var list=h("div","list");
+    PLAYS.forEach(function(p,i){ if(p.side!==grp[0])return;
+      var bt=h("button","play-btn "+p.side.toLowerCase());bt.type="button";bt.textContent=p.name;
+      bt.appendChild(h("small",null,p.sub));
+      bt.setAttribute("aria-current",i===cur.p?"true":"false");
+      bt.addEventListener("click",function(){go(i,0);});
+      list.appendChild(bt);});
+    g.appendChild(list);nav.appendChild(g);
+  });
+}
+
+function sectionList(title,items,parent){
+  if(!items||!items.length)return;
+  var s=h("section");s.appendChild(h("h4",null,title));var ul=h("ul");items.forEach(function(t){ul.appendChild(h("li",null,t));});s.appendChild(ul);parent.appendChild(s);
+}
+
+function renderNotes(){
+  var p=PLAYS[cur.p],b=board();var aside=document.getElementById("notes");aside.innerHTML="";
+  if(p.intro&&cur.b===0){var s0=h("section");s0.appendChild(h("p",null,p.intro));s0.firstChild.style.margin="0";aside.appendChild(s0);}
+  var aim=b.aim||p.aim, vs=b.vs||p.vs;
+  if(aim){var s=h("section");s.appendChild(h("h4",null,"Aim"));var c=h("div","chips");aim.forEach(function(a){c.appendChild(h("span","chip",a));});s.appendChild(c);aside.appendChild(s);}
+  if(vs){var s2=h("section");s2.appendChild(h("h4",null,(p.id==="sarah"||p.id==="lx")?"Use it when":"Use it against"));var c2=h("div","chips");vs.forEach(function(a){c2.appendChild(h("span","chip",a));});s2.appendChild(c2);aside.appendChild(s2);}
+  sectionList("On this board",b.notes,aside);
+  if(b.derivedNote){var dn=h("p","derived","Yellow arrows are drawn from the written notes; the original slide shows positions only.");aside.lastChild.appendChild(dn);}
+  if(b.roles&&b.roles.length){
+    var s3=h("section");s3.appendChild(h("h4",null,"Tap a role"));
+    b.roles.forEach(function(r,i){
+      var bt=h("button","role");bt.type="button";bt.setAttribute("aria-pressed",i===cur.role?"true":"false");
+      var key=h("span","key",r.k);
+      var col=p.side==="D"?({Red:"#E0412F",Blue:"#25C3D9",Pink:"#D63DC6"}[r.k]||"var(--d-soft)"):"var(--o-soft)";
+      key.style.background=col;key.style.color=(r.k==="Red"||r.k==="Pink")?"#fff":(p.side==="D"&&!({Blue:1}[r.k])?"var(--d)":"#14233F");
+      if(p.side==="O"){key.style.color="var(--o)";}
+      var txt=h("span");txt.appendChild(h("b",null,r.label));txt.appendChild(h("span","t",r.t));
+      bt.appendChild(key);bt.appendChild(txt);
+      bt.addEventListener("click",function(){cur.role=(cur.role===i?-1:i);renderNotes();applyHighlight();});
+      s3.appendChild(bt);});
+    aside.appendChild(s3);
+  }
+  if(p.coach){var cs=h("section","coach");cs.appendChild(h("h4",null,"Coach’s take"));cs.appendChild(h("div",null,p.coach));aside.appendChild(cs);}
+}
+
+function renderLegend(p,z){
+  var lg=document.getElementById("legend");lg.innerHTML="";
+  function item(html){var s=h("span");s.innerHTML=html;lg.appendChild(s);}
+  if(p.side==="O"){
+    item('<i class="lg-tok" style="background:#F2C230;border:2px solid #14233F"></i>Us');
+    item('<i class="lg-tok" style="background:#fff;border:2px solid #14233F"></i>Smiley');
+    if(board().d&&board().d.length){
+    item('<i class="lg-bar" style="background:#E0412F"></i>Their marker');
+    item('<i class="lg-bar" style="background:#D63DC6"></i>Their defenders');}
+  } else {
+    item('<i class="lg-bar" style="background:#E0412F;border:1px solid #1b1b1b"></i><i class="lg-bar" style="background:#25C3D9;border:1px solid #1b1b1b"></i><i class="lg-bar" style="background:#D63DC6;border:1px solid #1b1b1b"></i>Us, by role colour');
+    item('<i class="lg-tok" style="background:rgba(242,194,48,.55);border:2px solid #F2C230"></i>Their players');
+    item('<i class="lg-tok" style="background:#fff;border:2px solid #14233F"></i>Their thrower');
+  }
+  var b=board();
+  if(b.paths||b.tris) item('<i class="lg-bar" style="background:#7CF29A"></i>Movement and triangles');
+}
+
+function renderDots(){
+  var p=PLAYS[cur.p];var dots=document.getElementById("dots");dots.innerHTML="";
+  p.boards.forEach(function(bd,i){var d=h("button","dot");d.type="button";d.setAttribute("role","tab");d.setAttribute("aria-label","Step "+(i+1)+": "+bd.t);d.setAttribute("aria-current",i===cur.b?"true":"false");d.addEventListener("click",function(){stopAuto();go(cur.p,i);});dots.appendChild(d);});
+  document.getElementById("prev").disabled=cur.b===0;
+  document.getElementById("next").disabled=cur.b===p.boards.length-1;
+}
+
+function go(pi,bi){
+  var changedPlay=pi!==cur.p;
+  cur.p=pi;cur.b=bi;cur.role=-1;
+  var p=PLAYS[pi],b=p.boards[bi],z=isZoom(b,p);
+  if(changedPlay||currentZoom!==z||!svg.firstChild) drawField(z);
+  renderOverlays(b,p,z);renderTokens(b,p,z);
+  document.getElementById("playName").textContent=p.name;
+  var tag=document.getElementById("sideTag");tag.className="side-tag "+p.side.toLowerCase();tag.textContent=(p.side==="O"?"Offence":"Defence")+": "+p.sub;
+  document.getElementById("boardTitle").textContent="Step "+(bi+1)+" of "+p.boards.length+": "+b.t;
+  document.getElementById("attack").textContent=z?"Attacking up the page ↑":"Direction of attack →";
+  svg.setAttribute("aria-label",p.name+", "+b.t);
+  if(changedPlay) renderNav();
+  renderDots();renderNotes();renderLegend(p,z);
+}
+
+function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("auto").setAttribute("aria-pressed","false");document.getElementById("auto").textContent="Play through"; }
+document.getElementById("prev").addEventListener("click",function(){stopAuto();if(cur.b>0)go(cur.p,cur.b-1);});
+document.getElementById("next").addEventListener("click",function(){stopAuto();var n=PLAYS[cur.p].boards.length;if(cur.b<n-1)go(cur.p,cur.b+1);});
+document.getElementById("auto").addEventListener("click",function(){
+  if(autoTimer){stopAuto();return;}
+  var bt=this;bt.setAttribute("aria-pressed","true");bt.textContent="Pause";
+  var n=PLAYS[cur.p].boards.length; if(cur.b===n-1) go(cur.p,0);
+  autoTimer=setInterval(function(){var n=PLAYS[cur.p].boards.length;if(cur.b<n-1)go(cur.p,cur.b+1);else stopAuto();},3600);
+});
+document.addEventListener("keydown",function(e){
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  if(e.key==="ArrowRight"){var n=PLAYS[cur.p].boards.length;if(cur.b<n-1){stopAuto();go(cur.p,cur.b+1);}}
+  if(e.key==="ArrowLeft"){if(cur.b>0){stopAuto();go(cur.p,cur.b-1);}}
+});
+svg.addEventListener("click",function(e){
+  var g=e.target.closest&&e.target.closest(".tok");if(!g)return;var key=g.dataset.key;var rs=board().roles||[];
+  var idx=-1;for(var i=0;i<rs.length;i++){if(rs[i].ids.indexOf(key)>=0){idx=i;break;}}
+  if(idx<0)return;cur.role=(cur.role===idx?-1:idx);renderNotes();applyHighlight();
+});
+
+/* ---------- finder ---------- */
+var finderFilter="all";
+function callRecord(id){var n=0,w=0;(T.games||[]).forEach(function(g){(g.points||[]).forEach(function(p){if(p.call===id){n++;if(p.result==="us")w++;}});});return {n:n,w:w};}
+function renderFinder(){
+  var f=document.getElementById("finder");f.innerHTML="";
+  SITUATIONS.forEach(function(s){
+    var side=s.call?"D":PLAYS.find(function(p){return p.id===s.a;}).side;
+    if(finderFilter!=="all"&&side!==finderFilter&&!s.call)return;
+    if(s.call&&finderFilter==="O")return;
+    var bt=h("button","sit");bt.type="button";
+    bt.appendChild(h("span","q",s.q));
+    var rid=s.call?"fire":s.a;
+    if(s.call){bt.appendChild(h("span","ans d",s.call));bt.appendChild(h("span","q",s.t));bt.style.cursor="default";}
+    else{var idx=PLAYS.findIndex(function(p){return p.id===s.a;});var p=PLAYS[idx];
+      var name=p.name+(s.a==="amy"?(s.b?" (vs ho stack)":" (vs vert)"):"");
+      bt.appendChild(h("span","ans "+p.side.toLowerCase(),name));
+      bt.addEventListener("click",function(){stopAuto();go(idx,s.b||0);document.querySelector(".board-shell").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});}
+    var r=callRecord(rid);
+    bt.appendChild(h("span","badge-rec",r.n?("Called "+r.n+(r.n===1?" time":" times")+", we scored "+r.w):"Not called in a logged point yet"));
+    f.appendChild(bt);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),function(b){b.setAttribute("aria-pressed",b.dataset.f===finderFilter?"true":"false");});
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),function(b){b.addEventListener("click",function(){finderFilter=b.dataset.f;renderFinder();});});
+
+/* ---------- rosters ---------- */
+(function(){
+  var t=document.getElementById("linesTbl");
+  var hd=h("tr");hd.appendChild(h("th",null,""));LINES.cols.forEach(function(c){hd.appendChild(h("th",null,c));});t.appendChild(hd);
+  LINES.rows.forEach(function(r){var tr=h("tr");tr.appendChild(h("td","lbl",r[0]));tr.appendChild(h("td",null,r[1].join(", ")));tr.appendChild(h("td",null,r[2].join(", ")));t.appendChild(tr);});
+  var m=document.getElementById("marinaTbl");
+  MARINA.forEach(function(r){var tr=h("tr");tr.appendChild(h("td","lbl",r[0]));tr.appendChild(h("td",null,r[1].join(", ")));m.appendChild(tr);});
+  document.getElementById("upLine").textContent=UP.join(", ");
+
+  var people={};
+  function add(n,txt){(people[n]=people[n]||[]).push(txt);}
+  LINES.rows.forEach(function(r){r[1].forEach(function(n){add(n,"BabyMonster: "+r[0]);});r[2].forEach(function(n){add(n,"NewJeans: "+r[0]);});});
+  MARINA.forEach(function(r){r[1].forEach(function(n){add(n,"Marina’s Line: "+r[0]);});});
+  UP.forEach(function(n){add(n,"D line (UP)");});
+  WENYAN.forEach(function(n){add(n,"Wen Yan candidate");});
+  var names=Object.keys(people).sort(function(a,b){return a.localeCompare(b);});
+  var lk=document.getElementById("lookup"),as=document.getElementById("assign");
+  var sel=null;
+  names.forEach(function(n){
+    var bt=h("button","pbtn",n);bt.type="button";bt.setAttribute("aria-pressed","false");
+    bt.addEventListener("click",function(){
+      sel=(sel===n?null:n);
+      Array.prototype.forEach.call(lk.children,function(c){c.setAttribute("aria-pressed",c.textContent===sel?"true":"false");});
+      as.innerHTML="";
+      if(!sel){as.appendChild(h("p","empty","Choose a player above."));return;}
+      as.appendChild(h("h3",null,sel));
+      var ul=h("ul");people[sel].forEach(function(t){ul.appendChild(h("li",null,t));});as.appendChild(ul);
+      var count=people[sel].length;
+      as.appendChild(h("p","foot",count+(count===1?" assignment":" assignments")+" in this playbook."));
+    });
+    lk.appendChild(bt);
+  });
+})();
+
+
+/* ---------- tracker ---------- */
+var LSK="impact-ladies-tracker-v1";
+var DEFAULT_ROSTER=["Angel","Clarine","Elvy","Jess","Khei","LX","PY","QN","Sarah","Suet","Vivs","Wan Yi"];
+function uniq(a){var o=[];a.forEach(function(x){if(o.indexOf(x)<0)o.push(x);});return o;}
+var PRESETS=[
+ ["BabyMonster",uniq([].concat.apply([],LINES.rows.map(function(r){return r[1];})))],
+ ["NewJeans",uniq([].concat.apply([],LINES.rows.map(function(r){return r[2];})))],
+ ["D line (UP)",UP.slice()]
+];
+var CALLS=[["","No call"],["default","Default"],["izzy","Izzy"],["lx","LX"],["sarah","Sarah"],["wenyan","Wen Yan"],["marina","Marina’s Line"],["amy","Amy"],["fire","Fire"]];
+function callName(id){for(var i=0;i<CALLS.length;i++)if(CALLS[i][0]===id)return CALLS[i][1];return id||"No call";}
+var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],call:"",scope:"game",canWrite:true};
+/* Outside claude.ai (e.g. GitHub Pages) there is no downloads capability, so fall back to a normal browser download. */
+var FALLBACK_DL={save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/csv"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);res();}catch(e){rej(e);}});}};
+var DB=null,DL=FALLBACK_DL,chains={};
+
+function lsLoad(){try{var raw=localStorage.getItem(LSK);if(raw){var o=JSON.parse(raw);if(Array.isArray(o.games))T.games=o.games;if(Array.isArray(o.roster)&&o.roster.length)T.roster=o.roster;}}catch(e){}}
+function lsSave(){if(DB)return;try{localStorage.setItem(LSK,JSON.stringify({games:T.games,roster:T.roster}));}catch(e){}}
+function syncNote(t){document.getElementById("syncNote").textContent=t;}
+function findGame(id){for(var i=0;i<T.games.length;i++)if(T.games[i].id===id)return T.games[i];return null;}
+function curGame(){return findGame(T.gameId);}
+function onWriteErr(e){
+  var c=e&&e.code;
+  if(c==="invalid_argument"){T.canWrite=false;syncNote("You can view the tracker but not edit it. Ask the page owner for Contributor access.");renderTracker();}
+  else if(c==="quota_exceeded"){syncNote("Storage is full. Delete an old game to keep logging.");}
+  else syncNote("A change didn’t save. Check your connection, then log the point again if it’s missing.");
+}
+function queue(key,fn){chains[key]=(chains[key]||Promise.resolve()).then(fn).catch(onWriteErr);}
+function persistGame(g){
+  if(DB){var body=JSON.parse(JSON.stringify(g));delete body.id;queue(g.id,function(){return DB.collection("games").doc(g.id).set(body);});}
+  else lsSave();
+}
+function persistDelete(id){if(DB)queue(id,function(){return DB.collection("games").doc(id).delete();});else lsSave();}
+function persistRoster(){if(DB)queue("roster",function(){return DB.doc("meta/roster").set({names:T.roster.slice()});});else lsSave();}
+
+/* tracker rendering */
+function renderTracker(){
+  var sel=document.getElementById("gameSel");sel.innerHTML="";
+  if(!T.games.length){var o0=h("option",null,"No games yet");o0.value="";sel.appendChild(o0);}
+  T.games.forEach(function(g,i){var o=h("option",null,"Game "+(i+1)+": vs "+g.opp);o.value=g.id;if(g.id===T.gameId)o.selected=true;sel.appendChild(o);});
+  var g=curGame();
+  var sc=document.getElementById("score");sc.innerHTML="";
+  if(g){var us=0,them=0;g.points.forEach(function(p){if(p.result==="us")us++;else them++;});
+    sc.appendChild(h("span",null,us+"–"+them));sc.appendChild(h("small",null,"Impact Ladies vs "+g.opp));}
+  Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.setAttribute("aria-pressed",b.dataset.side===T.side?"true":"false");});
+  /* chips */
+  var counts={},last=[];
+  if(g){g.points.forEach(function(p){p.line.forEach(function(n){counts[n]=(counts[n]||0)+1;});});if(g.points.length)last=g.points[g.points.length-1].line;}
+  var pc=document.getElementById("pchips");pc.innerHTML="";
+  T.roster.slice().sort(function(a,b){return a.localeCompare(b);}).forEach(function(n){
+    var b=h("button","pc"+(last.indexOf(n)>=0?" last":""));b.type="button";
+    b.appendChild(h("span",null,n));b.appendChild(h("span","n",String(counts[n]||0)));
+    b.setAttribute("aria-pressed",T.sel.indexOf(n)>=0?"true":"false");
+    b.setAttribute("aria-label",n+", "+(counts[n]||0)+" points this game"+(last.indexOf(n)>=0?", played last point":""));
+    b.addEventListener("click",function(){var i=T.sel.indexOf(n);if(i>=0)T.sel.splice(i,1);else T.sel.push(n);renderTracker();});
+    pc.appendChild(b);});
+  var c=document.getElementById("selCount");
+  c.textContent=T.sel.length+" of 7 on the line"+(T.sel.length>7?": that’s too many":"");
+  c.className="selc"+(T.sel.length===7?" ok":"");
+  var cs=document.getElementById("callSel");
+  if(!cs.options.length){CALLS.forEach(function(k){var o=h("option",null,k[1]);o.value=k[0];cs.appendChild(o);});}
+  cs.value=T.call;
+  var can=!!g&&T.canWrite&&T.sel.length>0&&T.sel.length<=7;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
+  ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
+  /* log */
+  var ol=document.getElementById("pointLog");ol.innerHTML="";
+  if(!g){ol.appendChild(h("li",null,"Start a game to begin logging."));}
+  else if(!g.points.length){ol.appendChild(h("li",null,"No points yet. Pick the line and log the first point."));}
+  else{ g.points.slice().reverse().forEach(function(p,ri){var i=g.points.length-ri;
+    var li=h("li");li.appendChild(h("b",null,"Point "+i+" "));
+    li.appendChild(h("span","pill "+p.side.toLowerCase(),p.side==="O"?"O":"D"));
+    li.appendChild(h("span","pill "+(p.result==="us"?"w":"l"),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored"));
+    if(p.call)li.appendChild(h("span",null," "+callName(p.call)));
+    li.appendChild(h("span","who",p.line.join(", ")));ol.appendChild(li);});}
+  document.getElementById("undo").hidden=!(g&&g.points.length);
+  document.getElementById("delGame").hidden=!g;
+}
+
+function logPoint(r){
+  var g=curGame();if(!g||!T.canWrite||!T.sel.length||T.sel.length>7)return;
+  g.points.push({side:T.side,line:T.sel.slice(),call:T.call,result:r,t:Date.now()});
+  T.side=(r==="us")?"D":"O";T.sel=[];T.call="";
+  persistGame(g);renderAllData();
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.addEventListener("click",function(){logPoint(b.dataset.r);});});
+Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.addEventListener("click",function(){T.side=b.dataset.side;renderTracker();});});
+document.getElementById("callSel").addEventListener("change",function(){T.call=this.value;});
+document.getElementById("gameSel").addEventListener("change",function(){T.gameId=this.value||null;T.sel=[];renderAllData();});
+function addGame(){
+  if(!T.canWrite)return;
+  var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
+  var g={id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),opp:opp,createdAt:Date.now(),points:[]};
+  T.games.push(g);T.gameId=g.id;T.side="O";T.sel=[];inp.value="";
+  persistGame(g);renderAllData();
+}
+document.getElementById("addGame").addEventListener("click",addGame);
+document.getElementById("newGame").addEventListener("keydown",function(e){if(e.key==="Enter")addGame();});
+document.getElementById("undo").addEventListener("click",function(){var g=curGame();if(!g||!g.points.length||!T.canWrite)return;g.points.pop();persistGame(g);renderAllData();});
+document.getElementById("delGame").addEventListener("click",function(){var g=curGame();if(!g||!T.canWrite)return;
+  if(!confirm("Delete the game vs "+g.opp+" and its "+g.points.length+" logged points? This can’t be undone."))return;
+  T.games=T.games.filter(function(x){return x.id!==g.id;});T.gameId=T.games.length?T.games[T.games.length-1].id:null;persistDelete(g.id);renderAllData();});
+function addPlayer(){var inp=document.getElementById("newPlayer");var n=inp.value.trim();if(!n||!T.canWrite)return;
+  if(T.roster.some(function(x){return x.toLowerCase()===n.toLowerCase();})){inp.value="";return;}
+  T.roster.push(n);inp.value="";persistRoster();renderTracker();}
+document.getElementById("addPlayer").addEventListener("click",addPlayer);
+document.getElementById("newPlayer").addEventListener("keydown",function(e){if(e.key==="Enter")addPlayer();});
+(function(){var pr=document.getElementById("presets");
+  PRESETS.forEach(function(p){var b=h("button","mini",p[0]);b.type="button";b.addEventListener("click",function(){T.sel=p[1].filter(function(n){return T.roster.indexOf(n)>=0;});renderTracker();});pr.appendChild(b);});
+  var cl=h("button","mini","Clear");cl.type="button";cl.addEventListener("click",function(){T.sel=[];renderTracker();});pr.appendChild(cl);})();
+
+/* insights */
+function stats(games){
+  var P={},tot={pts:0,o:0,oW:0,d:0,dW:0},calls={};
+  T.roster.forEach(function(n){P[n]={n:n,pts:0,o:0,d:0,w:0,streak:0};});
+  games.forEach(function(g){
+    var run={};
+    g.points.forEach(function(p){
+      tot.pts++;if(p.side==="O"){tot.o++;if(p.result==="us")tot.oW++;}else{tot.d++;if(p.result==="us")tot.dW++;}
+      if(p.call){calls[p.call]=calls[p.call]||{n:0,w:0,side:{O:0,D:0}};calls[p.call].n++;if(p.result==="us")calls[p.call].w++;calls[p.call].side[p.side]++;}
+      var on={};
+      p.line.forEach(function(n){on[n]=1;var s=P[n]=P[n]||{n:n,pts:0,o:0,d:0,w:0,streak:0};s.pts++;if(p.side==="O")s.o++;else s.d++;if(p.result==="us")s.w++;
+        run[n]=(run[n]||0)+1;if(run[n]>s.streak){s.streak=run[n];s.streakOpp=g.opp;}});
+      Object.keys(run).forEach(function(n){if(!on[n])run[n]=0;});
+    });
+  });
+  return {P:P,tot:tot,calls:calls};
+}
+function pct(a,b){return b?Math.round(100*a/b)+"%":"–";}
+function renderInsights(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){b.setAttribute("aria-pressed",b.dataset.scope===T.scope?"true":"false");});
+  var body=document.getElementById("insBody");body.innerHTML="";
+  var g=curGame();
+  var games=T.scope==="game"?(g?[g]:[]):T.games;
+  var st=stats(games);
+  if(!st.tot.pts){body.appendChild(h("div","empty-ins",T.scope==="game"?"No points logged for this game yet. Log a point above and the numbers appear here.":"No points logged in the tournament yet. Start a game above and log the first point."));
+    document.getElementById("exportCsv").hidden=true;return;}
+  document.getElementById("exportCsv").hidden=!DL;
+  var players=Object.keys(st.P).map(function(k){return st.P[k];});
+  var played=players.filter(function(p){return p.pts>0;});
+  var avg=played.length?(st.tot.pts*7/ Math.max(players.length,1)):0;
+  avg=players.length?players.reduce(function(a,p){return a+p.pts;},0)/players.length:0;
+  /* kpis */
+  var k=h("div","kpis");
+  [[String(st.tot.pts),"points logged"+(T.scope==="all"?" across "+games.length+(games.length===1?" game":" games"):"")],
+   [pct(st.tot.oW,st.tot.o),"hold rate on O ("+st.tot.oW+" of "+st.tot.o+")"],
+   [pct(st.tot.dW,st.tot.d),"break rate on D ("+st.tot.dW+" of "+st.tot.d+")"],
+   [avg.toFixed(1),"average points per player"]].forEach(function(x){var d=h("div","kpi");d.appendChild(h("b",null,x[0]));d.appendChild(h("span",null,x[1]));k.appendChild(d);});
+  body.appendChild(k);
+  /* takeaways */
+  var tk=[];
+  var sorted=players.slice().sort(function(a,b){return b.pts-a.pts;});
+  var top=sorted[0],bottom=sorted[sorted.length-1];
+  if(top&&avg>0&&top.pts>=avg*1.25&&st.tot.pts>=4) tk.push(top.n+" has played the most: "+top.pts+" points, "+Math.round((top.pts/avg-1)*100)+"% above the team average.");
+  var benched=players.filter(function(p){return p.pts===0;}).map(function(p){return p.n;});
+  if(benched.length&&st.tot.pts>=3) tk.push("Yet to play"+(T.scope==="game"?" this game":"")+": "+benched.join(", ")+".");
+  else if(bottom&&avg>0&&bottom.pts<=avg*0.75&&st.tot.pts>=4) tk.push(bottom.n+" has the fewest points ("+bottom.pts+"), "+Math.round((1-bottom.pts/avg)*100)+"% below average.");
+  var streaker=players.slice().sort(function(a,b){return b.streak-a.streak;})[0];
+  if(streaker&&streaker.streak>=3) tk.push(streaker.n+" played "+streaker.streak+" points in a row vs "+streaker.streakOpp+". Worth watching for fatigue.");
+  var cl=Object.keys(st.calls).map(function(c){return {c:c,n:st.calls[c].n,w:st.calls[c].w};}).filter(function(x){return x.n>=3;});
+  if(cl.length){cl.sort(function(a,b){return b.w/b.n-a.w/a.n;});var best=cl[0];tk.push("Most reliable call so far: "+callName(best.c)+", we scored "+best.w+" of "+best.n+".");
+    if(cl.length>1){var worst=cl[cl.length-1];if(worst.w/worst.n<0.5)tk.push(callName(worst.c)+" is struggling: "+worst.w+" of "+worst.n+". Check whether the opponent has adjusted.");}}
+  if(st.tot.o>=4&&st.tot.oW/st.tot.o<0.6) tk.push("O-line holds are below 60%. Consider more resets and Default before going to hucks.");
+  if(tk.length){var t=h("div","take");t.appendChild(h("h4",null,"Takeaways"));t.firstChild.style.margin="0 0 4px";var ul=h("ul");tk.forEach(function(x){ul.appendChild(h("li",null,x));});t.appendChild(ul);body.appendChild(t);}
+  /* bars + tables */
+  var grid=h("div","ins-grid");
+  var left=h("div");left.appendChild(h("h3",null,"Points played"));left.firstChild.style.cssText="font-size:20px;margin-bottom:4px";
+  var lg=h("div","legend");lg.style.margin="0 0 10px";lg.innerHTML='<span><i class="lg-bar" style="background:var(--o)"></i>O points</span><span><i class="lg-bar" style="background:var(--d)"></i>D points</span><span><i class="lg-bar" style="border-top:2px dashed var(--ink);height:0;opacity:.6"></i>Team average</span>';
+  left.appendChild(lg);
+  var bars=h("div","bars");var mx=Math.max(1,sorted[0].pts,Math.ceil(avg));
+  sorted.forEach(function(p){
+    var row=h("div","bar"+(avg>0&&st.tot.pts>=4?(p.pts>=avg*1.25?" flag-hi":(p.pts<=avg*0.75?" flag-lo":"")):""));
+    row.appendChild(h("span","nm",p.n));
+    var tr=h("div","track");var o=h("div","o");o.style.width=(100*p.o/mx)+"%";var d=h("div","d");d.style.width=(100*p.d/mx)+"%";
+    var a=h("div","avg");a.style.left=(100*avg/mx)+"%";tr.appendChild(o);tr.appendChild(d);tr.appendChild(a);
+    row.appendChild(tr);row.appendChild(h("span","ct",String(p.pts)));
+    row.title=p.n+": "+p.o+" O, "+p.d+" D";bars.appendChild(row);});
+  left.appendChild(bars);
+  left.appendChild(h("p","hint","Red names are 25% or more above average; blue names are 25% or more below."));
+  grid.appendChild(left);
+  var right=h("div");
+  right.appendChild(h("h3",null,"Player detail"));right.firstChild.style.cssText="font-size:20px;margin-bottom:8px";
+  var sc1=h("div","tbl-scroll");var t1=h("table");
+  var hr=h("tr");["Player","Pts","O","D","Scored when on","Longest run"].forEach(function(x){hr.appendChild(h("th",null,x));});t1.appendChild(hr);
+  sorted.forEach(function(p){var tr=h("tr");[p.n,p.pts,p.o,p.d,pct(p.w,p.pts),p.streak||"–"].forEach(function(x,i){tr.appendChild(h("td",i===0?null:null,String(x)));});t1.appendChild(tr);});
+  sc1.appendChild(t1);right.appendChild(sc1);
+  right.appendChild(h("h3",null,"Calls"));right.lastChild.style.cssText="font-size:20px;margin-bottom:8px";
+  var ck=Object.keys(st.calls);
+  if(!ck.length){right.appendChild(h("p","hint","No calls logged yet. Pick a main call before logging a point to track which plays work."));}
+  else{var sc2=h("div","tbl-scroll");var t2=h("table");var h2=h("tr");["Call","Times","We scored","Rate"].forEach(function(x){h2.appendChild(h("th",null,x));});t2.appendChild(h2);
+    ck.sort(function(a,b){return st.calls[b].n-st.calls[a].n;}).forEach(function(c){var x=st.calls[c];var tr=h("tr");[callName(c),x.n,x.w,pct(x.w,x.n)].forEach(function(v){tr.appendChild(h("td",null,String(v)));});t2.appendChild(tr);});
+    sc2.appendChild(t2);right.appendChild(sc2);}
+  right.appendChild(h("p","hint","“Scored when on” is the share of her points that ended with us scoring. Small samples swing a lot, so read it alongside the point count."));
+  grid.appendChild(right);body.appendChild(grid);
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){b.addEventListener("click",function(){T.scope=b.dataset.scope;renderInsights();});});
+function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+document.getElementById("exportCsv").addEventListener("click",function(){
+  if(!DL)return;var rows=[["Game","Opponent","Point","Side","Call","Result","Players"]];
+  var games=T.scope==="game"?(curGame()?[curGame()]:[]):T.games;
+  games.forEach(function(g){var gi=T.games.indexOf(g)+1;g.points.forEach(function(p,i){rows.push([gi,g.opp,i+1,p.side,callName(p.call),p.result==="us"?"We scored":"They scored",p.line.join("; ")]);});});
+  var csv=rows.map(function(r){return r.map(csvCell).join(",");}).join("\n");
+  DL.save({filename:"impact-ladies-lines.csv",data:csv}).catch(function(){});
+});
+
+function renderAllData(){renderTracker();renderInsights();renderFinder();}
+
+/* storage wiring */
+lsLoad();
+if(T.games.length)T.gameId=T.games[T.games.length-1].id;
+function initCaps(){
+  var cl=window.claude;
+  if(!(cl&&typeof cl.use==="function")){syncNote("Saved on this device only.");return;}
+  cl.use("downloads").then(function(d){if(d)DL=d;renderInsights();}).catch(function(){});
+  cl.use("db").then(function(db){
+    if(!db){syncNote("Saved on this device only.");return;}
+    DB=db;T.games=[];T.gameId=null;renderAllData();
+    syncNote("Loading shared game data…");
+    var timer=setTimeout(function(){syncNote("Can’t reach the shared game data yet. It may be out of date until it connects.");},10000);
+    db.collection("games").onSnapshot(function(snap){
+      T.games=snap.docs.map(function(d){var o=JSON.parse(JSON.stringify(d.data()||{}));o.id=d.id;o.points=Array.isArray(o.points)?o.points:[];o.opp=String(o.opp||"Opponent");return o;});
+      T.games.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+      if(!snap.metadata.fromCache){clearTimeout(timer);if(T.canWrite)syncNote("Shared with everyone who can open this page. Updates live.");}
+      if(!T.gameId||!findGame(T.gameId))T.gameId=T.games.length?T.games[T.games.length-1].id:null;
+      renderAllData();
+    },function(){clearTimeout(timer);syncNote("Shared game data isn’t available right now.");});
+    db.doc("meta/roster").onSnapshot(function(sn){if(sn.exists){var n=(sn.data()||{}).names;if(Array.isArray(n)&&n.length){T.roster=n.map(String);renderAllData();}}},function(){});
+    cl.use("user").then(function(u){if(!u)return;u.can("data.write").then(function(c){if(c===false){T.canWrite=false;syncNote("You can view the tracker but not edit it.");renderTracker();}}).catch(function(){});}).catch(function(){});
+  }).catch(function(){syncNote("Saved on this device only.");});
+}
+renderAllData();
+initCaps();
+
+renderNav();
+go(0,0);
+})();
+</script>
+</body>
+</html>

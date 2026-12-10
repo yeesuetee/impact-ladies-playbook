@@ -5,3 +5,6 @@ boards.json
 .venv/
 _site/
 CLAUDE.md
+HANDOFF.md
+source/
+tools/extract_boards.py

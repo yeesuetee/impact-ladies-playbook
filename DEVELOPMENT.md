@@ -4,7 +4,7 @@ Context for continuing work on this repo: constraints, a code map, assumptions a
 
 ## What this is
 
-A single-page interactive playbook for the Impact Ladies ultimate frisbee team, built from `source/Playbook_Impact_Ladies_2027.pptx`. It started as a claude.ai artifact and was moved here so it can be hosted on GitHub Pages.
+A single-page interactive playbook for the Impact Ladies ultimate frisbee team, drawn from the team's playbook deck. The deck (`source/`) and `tools/extract_boards.py`, which read player positions from it, are kept locally only and are git-ignored: the site doesn't need them. It started as a claude.ai artifact and was moved here so it can be hosted on GitHub Pages.
 
 ## Constraints
 
@@ -32,7 +32,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - `SITUATIONS`: the "Which play do we call?" cards. Tapping one calls `showView("plays")` then `go()`.
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
 - `drawField`, `renderOverlays`, `renderTokens`, `go(playIndex, boardIndex)`: the board renderer. Tokens are keyed and animated with CSS transforms between boards.
-- **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t}]}]`, plus `roster`.
+- **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t, note?, by?, goal?, assist?, hockey?}]}]`, plus `roster`. Builder state: `side`, `sel`, `call`, `note`, `goal: {s, a, h}`; `editing` is the index of the point open in the log editor (-1 when none).
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
 - `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
 - Each point can carry a `note` (typed in the builder before logging, or added/edited later from the log or the "Add a note" button in `#trkStatus`) and `by` (the Display panel name of whoever logged it).
@@ -53,6 +53,7 @@ These are not stated outright in the slides and may need confirming with the coa
 - **"UP" sheet:** read as the D-line roster.
 - **Coach's take boxes:** suggestions added during the build, not from the deck.
 - **Amy calls:** Amy vs vert and Amy vs ho are logged as one call ("amy") in the tracker.
+- **LX clearing rotation** (added on request, not in the deck): 4 clears deep to the far back corner (5's spot); 5 slides to the middle of the back line, 6 to the near back corner, and 7 steps up as the new initiator. The direction and who steps up are our reading and need confirming.
 
 ## Ideas not built yet
 

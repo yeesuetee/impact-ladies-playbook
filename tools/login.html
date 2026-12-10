@@ -41,7 +41,7 @@ noscript p{color:var(--bad)}
   <p>Enter the team PIN to open the plays, lines and tracker.</p>
   <form id="f" novalidate>
     <label for="pin">Team PIN</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" autocapitalize="off" spellcheck="false" required aria-describedby="msg">
+    <input id="pin" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="msg">
     <label class="rem"><input id="rem" type="checkbox" checked> Keep me signed in on this device</label>
     <button id="go" type="submit">Open playbook</button>
     <p class="msg" id="msg" role="alert" aria-live="assertive"></p>

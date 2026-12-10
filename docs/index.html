@@ -419,6 +419,26 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
   .kpis{grid-template-columns:1fr 1fr}
   .view{padding:var(--s5) 0 var(--s6)}
 }
+/* Phones and small tablets: the diagram stays pinned under the app bar while the notes
+   scroll underneath. .stage uses display:contents so the sticky block can stick for the
+   whole board-shell (the notes are a sibling of .stage). Not in short landscape windows. */
+.pin-bar{display:none}
+@media (max-width:900px){
+  .board-shell{display:block}
+  nav.plays{margin-bottom:var(--s5)}
+  aside.notes{margin-top:var(--s5)}
+  svg.field{max-height:42vh}
+}
+@media (max-width:900px) and (min-height:560px){
+  .stage{display:contents}
+  .field-block{position:sticky;top:calc(var(--appbar-h) + env(safe-area-inset-top,0px));z-index:30;background:var(--bg);margin:0 calc(-1 * var(--s4));padding:0 var(--s4)}
+  .field-block.pinned{padding-top:var(--s2);padding-bottom:var(--s2);box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
+  .field-block.pinned .pin-bar{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+  .pin-title{flex:1;min-width:0;text-align:center;font-weight:700;font-size:var(--t-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pin-btn{flex:0 0 var(--tap);height:36px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md);color:var(--ink)}
+  .pin-btn:disabled{opacity:.4}
+}
+@media print{.pin-bar{display:none!important}.field-block{position:static!important}}
 @media (max-width:600px){
   .wrap{padding:0 var(--s4)}
   nav.plays{flex-direction:column;gap:var(--s3)}
@@ -535,12 +555,20 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
         <span class="lbl" id="variantsLbl">Where’s the disc?</span>
         <div class="seg" id="variants" role="group" aria-labelledby="variantsLbl"></div>
       </div>
+      <div class="pin-sentinel" id="pinSentinel" aria-hidden="true"></div>
+      <div class="field-block" id="fieldBlock">
+      <div class="pin-bar" id="pinBar">
+        <button class="pin-btn" id="pinPrev" type="button" aria-label="Previous step"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span class="pin-title" id="pinTitle" aria-hidden="true"></span>
+        <button class="pin-btn" id="pinNext" type="button" aria-label="Next step"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
       <div class="dir" id="dir"><span class="dir-s"></span><span class="dir-s"></span><span class="dir-s"></span><span class="dir-body">Direction of attack</span><svg class="dir-head" viewBox="0 0 18 32" aria-hidden="true"><path d="M0 0L18 16L0 32z"/></svg></div>
       <div class="field-row">
         <div class="dir up" id="dirUp" hidden><svg class="dir-head" viewBox="0 0 32 18" aria-hidden="true"><path d="M0 18L16 0L32 18z"/></svg><span class="dir-body"><span>Direction of attack</span></span><span class="dir-s"></span><span class="dir-s"></span><span class="dir-s"></span></div>
         <div class="field-wrap">
           <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
         </div>
+      </div>
       </div>
       <div class="controls">
         <button class="ctl" id="prev" type="button" aria-label="Previous step"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
@@ -1202,6 +1230,9 @@ function renderDots(){
   document.getElementById("stepCount").textContent=(cur.b+1)+" / "+p.boards.length;
   document.getElementById("prev").disabled=cur.b===0;
   document.getElementById("next").disabled=cur.b===p.boards.length-1;
+  document.getElementById("pinTitle").textContent=(cur.b+1)+"/"+p.boards.length+" · "+p.boards[cur.b].t;
+  document.getElementById("pinPrev").disabled=cur.b===0;
+  document.getElementById("pinNext").disabled=cur.b===p.boards.length-1;
 }
 
 function go(pi,bi){
@@ -1232,6 +1263,15 @@ function renderVariants(p){
 function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("auto").setAttribute("aria-pressed","false");document.getElementById("auto").textContent="Play through"; }
 document.getElementById("prev").addEventListener("click",function(){stopAuto();if(cur.b>0)go(cur.p,cur.b-1);});
 document.getElementById("next").addEventListener("click",function(){stopAuto();var n=PLAYS[cur.p].boards.length;if(cur.b<n-1)go(cur.p,cur.b+1);});
+document.getElementById("pinPrev").addEventListener("click",function(){document.getElementById("prev").click();});
+document.getElementById("pinNext").addEventListener("click",function(){document.getElementById("next").click();});
+/* Mark the diagram as pinned once the spot above it scrolls under the app bar (shows the step bar). */
+if("IntersectionObserver" in window){
+  var fb=document.getElementById("fieldBlock");
+  new IntersectionObserver(function(es){
+    var e=es[0];fb.classList.toggle("pinned",!e.isIntersecting&&e.boundingClientRect.top<e.rootBounds.top+e.rootBounds.height/2);
+  },{rootMargin:"-"+(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--appbar-h"),10)||56)+"px 0px 0px 0px",threshold:0}).observe(document.getElementById("pinSentinel"));
+}
 document.getElementById("auto").addEventListener("click",function(){
   if(autoTimer){stopAuto();return;}
   var bt=this;bt.setAttribute("aria-pressed","true");bt.textContent="Pause";

@@ -27,7 +27,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 
 - `PLAYS`: every play and its boards. Each board has `t` (title), `S` (smiley position), `o` (our numbered players), `d` (defender bars: `[colour, x, y, length, rotation]`), plus optional `tris`, `paths`, `zones`, `box`, `notes`, `roles`, `aim`, `vs`.
   - Coordinates are 0–1 over the field. `zoom: true` boards use the endzone close-up.
-  - `paths` with `derived: 1` are drawn from the written notes, not the slides (shown in yellow and labelled on the page). `derivedNote` can be `true` (the standard label) or a string for a custom label, e.g. LX's "clear to rotate" steps, which were added after the deck.
+  - `paths` with `derived: 1` are drawn from the written notes, not the slides (shown in yellow and labelled on the page). `derivedNote` can be `true` (the standard label) or a string for a custom label, e.g. LX's clearing steps, which were added after the deck.
 - A play can have `variants: [{k, label, boards}]` instead of `boards` (LX: Middle / Sideline). Tabs appear above the field (`renderVariants`), and `p.boards` is pointed at the active variant (`p.vi`), so the board renderer, dots and Play through work unchanged.
 - `SITUATIONS`: the "Which play do we call?" cards. Tapping one calls `showView("plays")` then `go()`.
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
@@ -53,7 +53,7 @@ These are not stated outright in the slides and may need confirming with the coa
 - **"UP" sheet:** read as the D-line roster.
 - **Coach's take boxes:** suggestions added during the build, not from the deck.
 - **Amy calls:** Amy vs vert and Amy vs ho are logged as one call ("amy") in the tracker.
-- **LX clearing rotation** (added on request, not in the deck): 4 clears deep to the far back corner (5's spot); 5 slides to the middle of the back line, 6 to the near back corner, and 7 steps up as the new initiator. The direction and who steps up are our reading and need confirming.
+- **LX clearing rotation** (from the team, not in the deck; Middle tab): if 4 isn't open, 6 cuts from the back middle to the centre and breaks left or right. Either way 5 then cuts from the back corner to the front middle. If 6 broke left, 7 fills the back middle; if right, 4 clears from the attacking point to the back middle. Drawn from the team's sketch (kept locally in `source/`).
 
 ## Ideas not built yet
 

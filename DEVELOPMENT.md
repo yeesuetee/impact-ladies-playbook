@@ -53,7 +53,7 @@ These are not stated outright in the slides and may need confirming with the coa
 - **"UP" sheet:** read as the D-line roster.
 - **Coach's take boxes:** suggestions added during the build, not from the deck.
 - **Amy calls:** Amy vs vert and Amy vs ho are logged as one call ("amy") in the tracker.
-- **LX clearing rotation** (from the team, not in the deck; Middle tab): if 4 isn't open, 6 cuts from the back middle to the centre and breaks left or right. Either way 5 then cuts from the back corner to the front middle. If 6 broke left, 7 fills the back middle; if right, 4 clears from the attacking point to the back middle. Drawn from the team's sketch (kept locally in `source/`).
+- **LX clear into Default** (from the team, not in the deck; Middle tab): if 4 isn't open, 6 cuts into the centre and becomes Default's initiator (Default's 4). The others take the Default (Hex – Centre) spots in LX numbers: 5 back middle (Default's 7), 7 left wing (Default's 6), 4 right wing (Default's 5). Then Default runs with triangles 7·6·5 and 6·5·4. Confirmed by the user.
 
 ## Ideas not built yet
 

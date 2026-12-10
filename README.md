@@ -7,7 +7,7 @@ The app has five sections, Plays, Which call?, Team, Tracker and Insights, reach
 - **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
 - **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
 - **Team**: team rules, field calls, lines and a player lookup
-- **Game day line tracker**: log who was on each point, O or D, the main call, the result and an optional note, across every game in a tournament. Download any game as a CSV, or send every point live to a shared Google Sheet
+- **Game day line tracker**: log who was on each point, O or D, the main call, the result, an optional note and (optionally) who scored, assisted and made the hockey assist, across every game in a tournament. Download any game as a CSV, or send every point live to a shared Google Sheet
 - **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
 
 ## Layout
@@ -86,7 +86,7 @@ To collect every point in one place as it's logged, from any teammate's phone:
 
 **Or build the link in, so every phone uses the sheet by default:** add the `/exec` link as a second repository secret, `TEAM_SHEET_URL`, and re-run the deploy. It is added to the playbook before encryption, so only people with the PIN can see it, and it never appears in the repo. Anyone can still tap **Disconnect** to stop sending from their phone.
 
-Each logged point, note, undo or deleted game updates that game's rows on the sheet's **Points** tab, with these columns: game, date, opponent, point number, O/D, call, result, running score, players, note, time and who logged it. If a phone has no signal, its points wait and send when it's back online. **File → Download → CSV** in Google Sheets gives you the CSV.
+Each logged point, note, undo or deleted game updates that game's rows on the sheet's **Points** tab, with these columns: game, date, opponent, point number, O/D, call, result, running score, players, note, time, who logged it, and the goal, assist and hockey assist. If a phone has no signal, its points wait and send when it's back online. **File → Download → CSV** in Google Sheets gives you the CSV.
 
 Anyone with the link can add rows, so keep it within the team, and don't commit it to this repo. Use one tracker per game: if two phones log the same game, the last one to send replaces the other's rows.
 

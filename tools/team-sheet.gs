@@ -20,7 +20,7 @@
  */
 var SHEET_NAME = 'Points';
 var HEAD = ['Game ID', 'Date', 'Opponent', 'Point', 'Side', 'Call', 'Result', 'Score',
-            'Players', 'Note', 'Logged at', 'Logged by'];
+            'Players', 'Note', 'Logged at', 'Logged by', 'Goal', 'Assist', 'Hockey assist'];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -33,11 +33,9 @@ function doPost(e) {
 
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
-    if (sh.getLastRow() === 0) {
-      sh.appendRow(HEAD);
-      sh.setFrozenRows(1);
-      sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
-    }
+    // Write the header every time, so new columns appear when this script is updated.
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
 
     // Remove this game's old rows, bottom up so row numbers stay valid.
     var last = sh.getLastRow();

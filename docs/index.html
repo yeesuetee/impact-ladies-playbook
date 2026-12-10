@@ -755,6 +755,23 @@ var PLAYS=[
    notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back of the field, ready to go into Default."],
    roles:[{k:"4",label:"Initiator",t:"First cut, across the front of Smiley into the attacking point.",ids:["o4"]},
           {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
+  {t:"Middle: clear to rotate",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.64,.594],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.585,.655,.03,300],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
+   box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
+   paths:[{p:[[.64,.594],[.70,.36],[.88,.15]],derived:1},{p:[[.898,.115],[.71,.10],[.54,.12]],derived:1},{p:[[.522,.126],[.33,.10],[.155,.12]],derived:1},{p:[[.136,.121],[.12,.40],[.157,.64]],derived:1,alt:1}],
+   derivedNote:"Clearing rotation added to the playbook after the original deck (yellow arrows).",
+   notes:["If 4 isn’t open in the attacking point, she clears out: straight up out of the box and deep to the back corner on the far side (5’s spot).","Her clear is the trigger: the 3 in the endzone rotate one spot, all at once.","(5) slides to the middle of the back line and (6) slides to the near back corner.","(7) steps up the sideline to 4’s starting spot, becoming the new initiator.","Clear out of the attacking point quickly and keep it empty for the next cut."],
+   roles:[{k:"4",label:"Clearer",t:"Not open? Clear up and out to the far back corner. That starts the rotation.",ids:["o4"]},
+          {k:"5·6",label:"Rotate along",t:"Slide one spot along the back line as 4 clears.",ids:["o5","o6"]},
+          {k:"7",label:"Next initiator",t:"Step up to 4’s starting spot, ready to make the first move.",ids:["o7"]}]},
+  {t:"Middle: after the rotation, go again",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.522,.126],6:[.136,.121],7:[.157,.664]},
+   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.564,.228,.03,332],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287]],
+   box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
+   paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]],derived:1}],
+   derivedNote:"Clearing rotation added to the playbook after the original deck (yellow arrows).",
+   notes:["(7) is now the initiator and makes the same first move across the front of Smiley into the attacking point.","(4), (5) and (6) are the new back line, ready to Default.","If 7 isn’t open either, she clears the same way and the rotation goes round again.","If the handler squares up or starts handler movement, stop rotating and reset the shape."],
+   roles:[{k:"7",label:"New initiator",t:"First cut into the attacking point.",ids:["o7"]},
+          {k:"4·5·6",label:"New back line",t:"Stand at the back, ready to clear and rotate again.",ids:["o4","o5","o6"]}]},
   {t:"Middle: keep them busy",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
@@ -773,7 +790,7 @@ var PLAYS=[
    d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
    box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
    paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
-   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX (Middle)."]}
+   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX (Middle).","If 4 isn’t open, use the same clear: she clears deep and the 3 in the endzone rotate one spot (see Middle: clear to rotate)."]}
  ]},
 {id:"sarah",name:"Sarah",side:"O",sub:"Transition play",
  aim:["Create space for the iso"],vs:["Opponents lagging behind"],
@@ -1086,7 +1103,7 @@ function renderNotes(){
   if(aim){var s=h("section");s.appendChild(h("h4",null,"Aim"));var c=h("div","chips");aim.forEach(function(a){c.appendChild(h("span","chip",a));});s.appendChild(c);aside.appendChild(s);}
   if(vs){var s2=h("section");s2.appendChild(h("h4",null,(p.id==="sarah"||p.id==="lx")?"Use it when":"Use it against"));var c2=h("div","chips");vs.forEach(function(a){c2.appendChild(h("span","chip",a));});s2.appendChild(c2);aside.appendChild(s2);}
   sectionList("On this board",b.notes,aside);
-  if(b.derivedNote){var dn=h("p","derived","Yellow arrows are drawn from the written notes; the original slide shows positions only.");aside.lastChild.appendChild(dn);}
+  if(b.derivedNote){var dn=h("p","derived",typeof b.derivedNote==="string"?b.derivedNote:"Yellow arrows are drawn from the written notes; the original slide shows positions only.");aside.lastChild.appendChild(dn);}
   if(b.roles&&b.roles.length){
     var s3=h("section");s3.appendChild(h("h4",null,"Tap a role"));
     b.roles.forEach(function(r,i){

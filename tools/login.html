@@ -74,8 +74,13 @@ function unlock(bits){
 }
 function show(buf){
   var page=new TextDecoder().decode(buf);
-  window.__PIN_LOCKED=true; /* lets the playbook offer "Lock this device" */
-  document.open();document.write(page);document.close();
+  window.__PIN_LOCKED=true; /* lets the playbook offer "Sign out on this device" */
+  /* document.open() is ignored while this page is still being parsed, and document.write
+     would then append the playbook into the PIN page (keeping its centred, narrow layout).
+     A saved key can decrypt that fast on refresh, so wait for parsing to finish first. */
+  function swap(){document.open();document.write(page);document.close();}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(swap,0);});
+  else setTimeout(swap,0);
 }
 function say(t,wait){msg.textContent=t;msg.className="msg"+(wait?" wait":"");}
 

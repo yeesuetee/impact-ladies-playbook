@@ -1046,6 +1046,8 @@ var LINES={cols:["BabyMonster","NewJeans"],rows:[
 var MARINA=[["Cup",["Wan Yi","Khei","Angel","QN"]],["Short deep",["Vivs","Angel"]],["Wing (open)",["LX","Clarine"]],["Wing (break)",["Sarah","Jess"]],["Deep",["PY","Sarah"]]];
 var UP=["Angel","Elvy","Jess","Khei","LX","Sarah","Vivs","Wan Yi"];
 var WENYAN=["Vivs","LX","Sarah"];
+/* Coaches: offered under "Who are you?" but not players (not in the tracker roster). */
+var COACHES=["Kwan"];
 
 /* ---------- state ---------- */
 /* Plays with variants (LX: disc in the middle / on the sideline) show tabs above the field;
@@ -1421,7 +1423,8 @@ function renderRoster(){
   var up=document.getElementById("upLine");up.innerHTML="";namesInto(up,UP);
   var mj=document.getElementById("myJobs");mj.innerHTML="";mj.className="";
   if(ME){mj.className="card myjobs";mj.appendChild(h("h2",null,"Your jobs, "+ME));
-    if(PEOPLE[ME]){var jl=h("ul");PEOPLE[ME].forEach(function(x){jl.appendChild(h("li",null,x));});mj.appendChild(jl);}
+    if(COACHES.indexOf(ME)>=0){var cl=h("ul");cl.appendChild(h("li",null,"Coach"));mj.appendChild(cl);}
+    else if(PEOPLE[ME]){var jl=h("ul");PEOPLE[ME].forEach(function(x){jl.appendChild(h("li",null,x));});mj.appendChild(jl);}
     else mj.appendChild(h("p",null,"You’re not named on the lines slides yet. Check with the coach."));}
 
   var names=Object.keys(PEOPLE).sort(function(a,b){return a.localeCompare(b);});
@@ -1901,7 +1904,8 @@ function renderTeamInsights(body,games){
   if(gm.length){var t=h("div","take good");t.appendChild(h("h4",null,"Good moments"));t.firstChild.style.margin="0 0 4px";var ul=h("ul");gm.forEach(function(x){ul.appendChild(h("li",null,x));});t.appendChild(ul);body.appendChild(t);}
   var cards=h("div","ins-cards");
   /* My game */
-  if(ME){var me=personal(games,ME);var mc=card("me",one?"Your game, "+ME:"Your tournament, "+ME);
+  if(ME&&COACHES.indexOf(ME)>=0){/* coaches don’t play, so no "Your game" card */}
+  else if(ME){var me=personal(games,ME);var mc=card("me",one?"Your game, "+ME:"Your tournament, "+ME);
     if(!me.pts){mc.appendChild(h("p","hint","You haven’t been logged on a point "+(one?"this game":"yet")+"."));}
     else{var nums=h("div","me-nums");[[me.pts,"points played"],[me.o+" / "+me.d,"on O / on D"],[me.g,me.g===1?"goal":"goals"],[me.a,me.a===1?"assist":"assists"]].concat(me.hk?[[me.hk,me.hk===1?"hockey assist":"hockey assists"]]:[]).forEach(function(x){var d=h("div");d.appendChild(h("b",null,String(x[0])));d.appendChild(h("span",null,x[1]));nums.appendChild(d);});mc.appendChild(nums);
       var ck=Object.keys(me.calls).sort(function(a,b){return me.calls[b][1]-me.calls[a][1];});
@@ -2318,9 +2322,10 @@ function dispLabel(){
 if(window.__PIN_LOCKED){document.getElementById("lockBlk").hidden=false;
   document.getElementById("lockBtn").addEventListener("click",function(){try{localStorage.removeItem("impact-ladies-key");}catch(e){}location.reload();});}
 function fillMe(){
-  var names=uniq(Object.keys(PEOPLE).concat(T.roster)).sort(function(a,b){return a.localeCompare(b);});
-  meSel.innerHTML="";var o0=h("option",null,"Not set (coach or guest)");o0.value="";meSel.appendChild(o0);
-  names.forEach(function(n){var o=h("option",null,n);o.value=n;meSel.appendChild(o);});
+  var names=uniq(Object.keys(PEOPLE).concat(T.roster)).filter(function(n){return COACHES.indexOf(n)<0;}).sort(function(a,b){return a.localeCompare(b);});
+  meSel.innerHTML="";var o0=h("option",null,"Not set (guest)");o0.value="";meSel.appendChild(o0);
+  [["Coach",COACHES],["Players",names]].forEach(function(gr){var og=document.createElement("optgroup");og.label=gr[0];
+    gr[1].forEach(function(n){var o=h("option",null,n);o.value=n;og.appendChild(o);});meSel.appendChild(og);});
   meSel.value=ME;
 }
 function dispOpen(open,returnFocus){
@@ -2332,7 +2337,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!dispPanel.
 document.addEventListener("click",function(e){if(!dispPanel.hidden&&!document.getElementById("disp").contains(e.target))dispOpen(false);});
 meSel.addEventListener("change",function(){
   ME=meSel.value;try{if(ME)localStorage.setItem(ME_KEY,ME);else localStorage.removeItem(ME_KEY);}catch(e){}
-  lookupSel=ME||null;dispLabel();renderRoster();renderAllData();renderNotes();
+  lookupSel=ME&&PEOPLE[ME]?ME:null;dispLabel();renderRoster();renderAllData();renderNotes();
 });
 dispLabel();
 lookupSel=ME&&PEOPLE[ME]?ME:null;

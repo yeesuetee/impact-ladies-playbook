@@ -7,7 +7,7 @@ The app has five sections, Plays, Which call?, Team, Tracker and Insights, reach
 - **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
 - **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
 - **Team**: team rules, field calls, lines and a player lookup
-- **Game day line tracker**: log who was on each point, O or D, the main call and the result, across every game in a tournament
+- **Game day line tracker**: log who was on each point, O or D, the main call, the result and an optional note, across every game in a tournament. Download any game as a CSV
 - **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
 
 ## Layout
@@ -50,7 +50,7 @@ Things to know before you publish:
 | claude.ai artifact | Shared database, live for everyone with access |
 | GitHub Pages or a local file | The browser's local storage, on that device only |
 
-Points logged in the claude.ai artifact are not carried over to the GitHub Pages copy, and vice versa. Use **Download CSV** in Insights to keep a copy.
+Points logged in the claude.ai artifact are not carried over to the GitHub Pages copy, and vice versa. Use **Download this game (CSV)** in the tracker, or **Download CSV** in Insights, to keep a copy.
 
 ## Regenerating board positions
 

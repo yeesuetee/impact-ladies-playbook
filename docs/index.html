@@ -291,6 +291,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .trk-status{margin:var(--s3) 0 0;padding:var(--s3) var(--s4);border-radius:var(--r-md);background:var(--ok-soft);color:var(--ok);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .trk-status:empty{display:none}
 .trk-status .linkbtn{color:inherit;min-height:32px}
+.trk-status .acts{display:inline-flex;gap:var(--s3)}
 .selc{font-size:var(--t-sm);color:var(--muted)}
 .selc.ok{color:var(--ok);font-weight:700}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
@@ -301,6 +302,11 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .log ol{margin:0;padding-left:0;list-style:none;max-height:520px;overflow:auto}
 .log li{border-bottom:1px solid var(--line);padding:var(--s3) 0;font-size:15px}
 .log li:last-child{border-bottom:0}
+.log li .pnote{display:block;margin-top:4px;padding:4px 10px;border-left:3px solid var(--line-strong);font-size:var(--t-sm);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.log li .pn-act{min-height:32px;font-size:var(--t-xs);margin-left:-4px}
+.log li .pn-edit{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
+.log li .pn-edit input{flex:1 1 180px}
+.note-row .field-in{flex:1 1 200px}
 .log li .who{display:block;font-size:var(--t-xs);color:var(--muted);margin-top:2px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:var(--r-pill);margin-right:4px}
 .pill.o{background:var(--o-soft);color:var(--o)}.pill.d{background:var(--d-soft);color:var(--d)}
@@ -406,7 +412,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 
 /* Print: coaches printing a play, the lines or the stats sheet. */
 @media print{
-  .appbar,.tabs,.skip,footer,.controls,.adder,.res,.filter,.ins-bar,.sync,.trk-games,#presets,.swipe-hint,.linkbtn,.trk-status{display:none!important}
+  .appbar,.tabs,.skip,footer,.controls,.adder,.res,.filter,.ins-bar,.sync,.trk-games,#presets,.swipe-hint,.linkbtn,.trk-status,#trkCsv,.note-row,.pn-edit{display:none!important}
   body{background:#fff;color:#000;padding:0}
   .card,.kpi,.ins-grid > div,.sit{box-shadow:none;break-inside:avoid}
   .view{padding:0}
@@ -606,6 +612,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
         <div class="pchips" id="pchips"></div>
         <div class="selc" id="selCount"></div>
         <div class="row"><label class="lbl" for="callSel">Main call</label><select id="callSel" class="field-in"></select></div>
+        <div class="row note-row"><label class="lbl" for="noteIn">Note</label><input id="noteIn" class="field-in" placeholder="Optional: what happened this point" maxlength="200" autocomplete="off"></div>
         <div class="res">
           <button type="button" class="us" data-r="us">We scored</button>
           <button type="button" class="them" data-r="them">They scored</button>
@@ -617,7 +624,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
       <div class="log card">
         <h2>Points this game</h2>
         <ol id="pointLog"></ol>
-        <div class="row"><button class="linkbtn" id="undo" type="button">Undo last point</button><button class="linkbtn" id="delGame" type="button">Delete this game</button></div>
+        <div class="row"><button class="mini" id="trkCsv" type="button">Download this game (CSV)</button><button class="linkbtn" id="undo" type="button">Undo last point</button><button class="linkbtn" id="delGame" type="button">Delete this game</button></div>
       </div>
     </div>
   </div>
@@ -1205,7 +1212,7 @@ var PRESETS=[
 ];
 var CALLS=[["","No call"],["default","Default"],["izzy","Izzy"],["lx","LX"],["sarah","Sarah"],["wenyan","Wen Yan"],["marina","Marina’s Line"],["amy","Amy"],["fire","Fire"]];
 function callName(id){for(var i=0;i<CALLS.length;i++)if(CALLS[i][0]===id)return CALLS[i][1];return id||"No call";}
-var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],call:"",scope:"game",canWrite:true};
+var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],call:"",note:"",editing:-1,scope:"game",canWrite:true};
 /* Outside claude.ai (e.g. GitHub Pages) there is no downloads capability, so fall back to a normal browser download. */
 var FALLBACK_DL={save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/csv"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);res();}catch(e){rej(e);}});}};
 var DB=null,DL=FALLBACK_DL,chains={};
@@ -1261,6 +1268,7 @@ function renderTracker(){
   var cs=document.getElementById("callSel");
   if(!cs.options.length){CALLS.forEach(function(k){var o=h("option",null,k[1]);o.value=k[0];cs.appendChild(o);});}
   cs.value=T.call;
+  var ni=document.getElementById("noteIn");if(ni.value!==T.note)ni.value=T.note;ni.disabled=!T.canWrite;
   var can=!!g&&T.canWrite&&T.sel.length>0&&T.sel.length<=7;
   Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
   ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
@@ -1273,36 +1281,60 @@ function renderTracker(){
     li.appendChild(h("span","pill "+p.side.toLowerCase(),p.side==="O"?"O":"D"));
     li.appendChild(h("span","pill "+(p.result==="us"?"w":"l"),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored"));
     if(p.call)li.appendChild(h("span",null," "+callName(p.call)));
-    li.appendChild(h("span","who",p.line.join(", ")));ol.appendChild(li);});}
+    li.appendChild(h("span","who",p.line.join(", ")));
+    var pi=i-1;
+    if(T.editing===pi&&T.canWrite){
+      var fm=h("div","pn-edit");var inp=h("input","field-in");inp.value=p.note||"";inp.maxLength=200;inp.setAttribute("aria-label","Note for point "+i);
+      var sv=h("button","ctl","Save");sv.type="button";var cn=h("button","linkbtn","Cancel");cn.type="button";
+      var done=function(save){if(save){var v=inp.value.trim();if(v)p.note=v;else delete p.note;persistGame(g);}T.editing=-1;renderTracker();
+        var b=document.querySelector('[data-note-pt="'+pi+'"]');if(b)b.focus();};
+      sv.addEventListener("click",function(){done(true);});cn.addEventListener("click",function(){done(false);});
+      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){done(false);}});
+      fm.appendChild(inp);fm.appendChild(sv);fm.appendChild(cn);li.appendChild(fm);
+      setTimeout(function(){inp.focus();},0);
+    }else{
+      if(p.note)li.appendChild(h("span","pnote",p.note));
+      if(T.canWrite){var nb=h("button","linkbtn pn-act",p.note?"Edit note":"Add note");nb.type="button";nb.setAttribute("data-note-pt",String(pi));
+        nb.setAttribute("aria-label",(p.note?"Edit note":"Add note")+" for point "+i);
+        nb.addEventListener("click",function(){T.editing=pi;renderTracker();});li.appendChild(nb);}
+    }
+    ol.appendChild(li);});}
   document.getElementById("undo").hidden=!(g&&g.points.length);
   document.getElementById("delGame").hidden=!g;
+  document.getElementById("trkCsv").hidden=!(g&&g.points.length);
 }
 
 function logPoint(r){
   var g=curGame();if(!g||!T.canWrite||!T.sel.length||T.sel.length>7)return;
-  g.points.push({side:T.side,line:T.sel.slice(),call:T.call,result:r,t:Date.now()});
-  T.side=(r==="us")?"D":"O";T.sel=[];T.call="";
+  var pt={side:T.side,line:T.sel.slice(),call:T.call,result:r,t:Date.now()};
+  var nt=T.note.trim();if(nt)pt.note=nt;if(ME)pt.by=ME;
+  g.points.push(pt);
+  T.side=(r==="us")?"D":"O";T.sel=[];T.call="";T.note="";T.editing=-1;
   persistGame(g);renderAllData();
   var us=0;g.points.forEach(function(p){if(p.result==="us")us++;});
   var last=g.points[g.points.length-1];
-  trkStatus("Point "+g.points.length+" logged: "+(r==="us"?(last.side==="O"?"we held":"we broke"):"they scored")+". "+us+"–"+(g.points.length-us)+". Next we’re on "+(T.side==="O"?"offence":"defence")+".",true);
+  trkStatus("Point "+g.points.length+" logged: "+(r==="us"?(last.side==="O"?"we held":"we broke"):"they scored")+". "+us+"–"+(g.points.length-us)+". Next we’re on "+(T.side==="O"?"offence":"defence")+".",true,!last.note);
 }
 /* Confirms each logged point on screen and to screen readers, with a one-tap undo. */
 var trkTimer=null;
-function trkStatus(msg,withUndo){
+function trkStatus(msg,withUndo,withNote){
   var s=document.getElementById("trkStatus");s.innerHTML="";clearTimeout(trkTimer);
   if(!msg)return;
   s.appendChild(h("span",null,msg));
-  if(withUndo&&T.canWrite){var u=h("button","linkbtn","Undo");u.type="button";u.addEventListener("click",undoPoint);s.appendChild(u);}
+  var acts=h("span","acts");
+  if(withNote&&T.canWrite){var nb=h("button","linkbtn","Add a note");nb.type="button";nb.addEventListener("click",function(){var g=curGame();if(!g||!g.points.length)return;T.editing=g.points.length-1;s.innerHTML="";renderTracker();});acts.appendChild(nb);}
+  if(withUndo&&T.canWrite){var u=h("button","linkbtn","Undo");u.type="button";u.addEventListener("click",undoPoint);acts.appendChild(u);}
+  if(acts.childNodes.length)s.appendChild(acts);
   trkTimer=setTimeout(function(){s.innerHTML="";},12000);
 }
 function undoPoint(){var g=curGame();if(!g||!g.points.length||!T.canWrite)return;var n=g.points.length;var p=g.points.pop();
-  T.side=p.side;T.sel=p.line.slice();T.call=p.call||"";
+  T.side=p.side;T.sel=p.line.slice();T.call=p.call||"";T.note=p.note||"";T.editing=-1;
   persistGame(g);renderAllData();trkStatus("Point "+n+" removed. Its line and call are back in the builder.",false);}
 Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.addEventListener("click",function(){logPoint(b.dataset.r);});});
 Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.addEventListener("click",function(){T.side=b.dataset.side;renderTracker();});});
 document.getElementById("callSel").addEventListener("change",function(){T.call=this.value;});
-document.getElementById("gameSel").addEventListener("change",function(){T.gameId=this.value||null;T.sel=[];trkStatus("");renderAllData();});
+document.getElementById("noteIn").addEventListener("input",function(){T.note=this.value;});
+document.getElementById("gameSel").addEventListener("change",function(){T.gameId=this.value||null;T.sel=[];T.note="";T.editing=-1;trkStatus("");renderAllData();});
 function addGame(){
   if(!T.canWrite)return;
   var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
@@ -1416,13 +1448,22 @@ function renderInsights(){
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){b.addEventListener("click",function(){T.scope=b.dataset.scope;renderInsights();});});
 function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
-document.getElementById("exportCsv").addEventListener("click",function(){
-  if(!DL)return;var rows=[["Game","Opponent","Point","Side","Call","Result","Players"]];
-  var games=T.scope==="game"?(curGame()?[curGame()]:[]):T.games;
-  games.forEach(function(g){var gi=T.games.indexOf(g)+1;g.points.forEach(function(p,i){rows.push([gi,g.opp,i+1,p.side,callName(p.call),p.result==="us"?"We scored":"They scored",p.line.join("; ")]);});});
+/* One row per point. The same columns go to the CSV download and the team sheet. */
+var ROW_HEAD=["Game ID","Date","Opponent","Point","Side","Call","Result","Score","Players","Note","Logged at","Logged by"];
+function pad2(n){return (n<10?"0":"")+n;}
+function fmtDate(t){var d=new Date(t||0);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
+function fmtTime(t){var d=new Date(t||0);return pad2(d.getHours())+":"+pad2(d.getMinutes());}
+function gameRows(g){var us=0,them=0;return g.points.map(function(p,i){if(p.result==="us")us++;else them++;
+  return [g.id,fmtDate(g.createdAt),g.opp,i+1,p.side==="O"?"O":"D",callName(p.call),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored",us+"–"+them,p.line.join("; "),p.note||"",p.t?fmtDate(p.t)+" "+fmtTime(p.t):"",p.by||""];});}
+function saveCsv(games,name){if(!DL)return;var rows=[ROW_HEAD];games.forEach(function(g){rows=rows.concat(gameRows(g));});
   var csv=rows.map(function(r){return r.map(csvCell).join(",");}).join("\n");
-  DL.save({filename:"impact-ladies-lines.csv",data:csv}).catch(function(){});
+  DL.save({filename:name,data:csv}).catch(function(){});}
+function fileSafe(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"game";}
+document.getElementById("exportCsv").addEventListener("click",function(){
+  var games=T.scope==="game"?(curGame()?[curGame()]:[]):T.games;
+  saveCsv(games,"impact-ladies-"+(T.scope==="game"&&curGame()?fileSafe(curGame().opp):"tournament")+".csv");
 });
+document.getElementById("trkCsv").addEventListener("click",function(){var g=curGame();if(g)saveCsv([g],"impact-ladies-vs-"+fileSafe(g.opp)+"-"+fmtDate(g.createdAt)+".csv");});
 
 function renderAllData(){renderTracker();renderInsights();renderFinder();}
 

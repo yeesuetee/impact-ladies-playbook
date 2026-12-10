@@ -34,6 +34,8 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t}]}]`, plus `roster`.
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
 - `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
+- Each point can carry a `note` (typed in the builder before logging, or added/edited later from the log or the "Add a note" button in `#trkStatus`) and `by` (the Display panel name of whoever logged it).
+- `gameRows(g)` / `ROW_HEAD` build one row per point; the same columns go to the CSV downloads (`#trkCsv` for the current game, `#exportCsv` in Insights).
 - Tracker chips show how many points in a row each player has just played. Logging a point shows a confirmation in `#trkStatus` (a live region) with an Undo; `undoPoint()` puts that point's line, side and call back in the builder.
 - The field supports swipe left/right on touch to change step; step dots mark done steps and use `aria-current="step"`.
 - A print stylesheet hides the app chrome so a play, the lines or Insights can be printed.
@@ -65,6 +67,6 @@ These are not stated outright in the slides and may need confirming with the coa
 Serve `docs/` locally (`python3 -m http.server 8000 --directory docs`) and check:
 
 - Every play and every step renders, including the LX and Sarah endzone boards.
-- Logging a few points updates the score, the badges on names, Insights, and the "Which play do we call?" records.
+- Logging a few points (with a note) updates the score, the log, the CSV, the badges on names, Insights, and the "Which play do we call?" records.
 - Phone width (390px) has no horizontal scroll, on every tab.
 - Both themes (System, Light and Dark in the Display panel) and Large text look right, including the field board and Insights bars.

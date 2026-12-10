@@ -28,6 +28,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - `PLAYS`: every play and its boards. Each board has `t` (title), `S` (smiley position), `o` (our numbered players), `d` (defender bars: `[colour, x, y, length, rotation]`), plus optional `tris`, `paths`, `zones`, `box`, `notes`, `roles`, `aim`, `vs`.
   - Coordinates are 0–1 over the field. `zoom: true` boards use the endzone close-up.
   - `paths` with `derived: 1` are drawn from the written notes, not the slides (shown in yellow and labelled on the page). `derivedNote` can be `true` (the standard label) or a string for a custom label, e.g. LX's "clear to rotate" steps, which were added after the deck.
+- A play can have `variants: [{k, label, boards}]` instead of `boards` (LX: Middle / Sideline). Tabs appear above the field (`renderVariants`), and `p.boards` is pointed at the active variant (`p.vi`), so the board renderer, dots and Play through work unchanged.
 - `SITUATIONS`: the "Which play do we call?" cards. Tapping one calls `showView("plays")` then `go()`.
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
 - `drawField`, `renderOverlays`, `renderTokens`, `go(playIndex, boardIndex)`: the board renderer. Tokens are keyed and animated with CSS transforms between boards.

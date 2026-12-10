@@ -252,6 +252,10 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .seg button{border:0;background:none;min-height:38px;padding:0 var(--s4);font-weight:700;border-radius:9px;color:var(--muted)}
 .seg button:hover{color:var(--ink);background:var(--surface-2)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.variants{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;margin:0 0 var(--s3)}
+.variants .lbl{font-weight:700;font-size:var(--t-sm)}
+.variants .seg button{min-height:var(--tap);flex:1;padding:0 var(--s5)}
+@media (max-width:480px){.variants .seg{flex:1}}
 .seg button.o[aria-pressed="true"]{background:var(--o-fill);color:#fff}
 .seg button.d[aria-pressed="true"]{background:var(--d-fill);color:#fff}
 .mini{min-height:38px;border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-pill);padding:0 var(--s4);font-size:var(--t-sm);font-weight:700}
@@ -516,6 +520,10 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
         </div>
         <div class="attack" id="attack"></div>
       </div>
+      <div class="variants" id="variantsRow" hidden>
+        <span class="lbl" id="variantsLbl">Where’s the disc?</span>
+        <div class="seg" id="variants" role="group" aria-labelledby="variantsLbl"></div>
+      </div>
       <div class="field-wrap">
         <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
       </div>
@@ -747,15 +755,16 @@ var PLAYS=[
 {id:"lx",name:"LX",side:"O",sub:"Endzone play",zoom:true,
  aim:["Attack the open side","Open up the front poach"],vs:["Close to their endzone"],
  coach:"Timing is everything: 4 goes when Smiley is set and looking, not before. 5, 6 and 7 being at the back line is what keeps the attacking point empty, so don’t drift into it.",
- boards:[
-  {t:"Middle: first move",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+ variants:[
+ {k:"middle",label:"Middle",boards:[
+  {t:"First move",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
    paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]]}],
    notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back of the field, ready to go into Default."],
    roles:[{k:"4",label:"Initiator",t:"First cut, across the front of Smiley into the attacking point.",ids:["o4"]},
           {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
-  {t:"Middle: clear to rotate",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.64,.594],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+  {t:"Clear to rotate",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.64,.594],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.585,.655,.03,300],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
    paths:[{p:[[.64,.594],[.70,.36],[.88,.15]],derived:1},{p:[[.898,.115],[.71,.10],[.54,.12]],derived:1},{p:[[.522,.126],[.33,.10],[.155,.12]],derived:1},{p:[[.136,.121],[.12,.40],[.157,.64]],derived:1,alt:1}],
@@ -764,7 +773,7 @@ var PLAYS=[
    roles:[{k:"4",label:"Clearer",t:"Not open? Clear up and out to the far back corner. That starts the rotation.",ids:["o4"]},
           {k:"5·6",label:"Rotate along",t:"Slide one spot along the back line as 4 clears.",ids:["o5","o6"]},
           {k:"7",label:"Next initiator",t:"Step up to 4’s starting spot, ready to make the first move.",ids:["o7"]}]},
-  {t:"Middle: after the rotation, go again",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.522,.126],6:[.136,.121],7:[.157,.664]},
+  {t:"After the rotation, go again",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.522,.126],6:[.136,.121],7:[.157,.664]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.564,.228,.03,332],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
    paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]],derived:1}],
@@ -772,25 +781,28 @@ var PLAYS=[
    notes:["(7) is now the initiator and makes the same first move across the front of Smiley into the attacking point.","(4), (5) and (6) are the new back line, ready to Default.","If 7 isn’t open either, she clears the same way and the rotation goes round again.","If the handler squares up or starts handler movement, stop rotating and reset the shape."],
    roles:[{k:"7",label:"New initiator",t:"First cut into the attacking point.",ids:["o7"]},
           {k:"4·5·6",label:"New back line",t:"Stand at the back, ready to clear and rotate again.",ids:["o4","o5","o6"]}]},
-  {t:"Middle: keep them busy",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+  {t:"Keep them busy",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
    paths:[{p:[[.157,.664],[.39,.63],[.48,.71],[.64,.594]]}],
    notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up or starts handler movement, clear out and return to the starting shape.","Keep moving like Default to create options while watching the handlers."],
    roles:[{k:"5·6·7",label:"Back line",t:"Occupy your defender; move like Default.",ids:["o5","o6","o7"]},
-          {k:"S",label:"Handler",t:"If she squares up, cutters clear and reset the shape.",ids:["S"]}]},
-  {t:"Sideline: first move",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+          {k:"S",label:"Handler",t:"If she squares up, cutters clear and reset the shape.",ids:["S"]}]}
+ ]},
+ {k:"sideline",label:"Sideline",boards:[
+  {t:"First move",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
    box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
    paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
    notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back, ready to go into Default."],
    roles:[{k:"4",label:"Initiator",t:"First cut toward the sideline attacking point.",ids:["o4"]},
           {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
-  {t:"Sideline: reset or re-centre",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
+  {t:"Reset or re-centre",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
    box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
    paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
-   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX (Middle).","If 4 isn’t open, use the same clear: she clears deep and the 3 in the endzone rotate one spot (see Middle: clear to rotate)."]}
+   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX from the Middle tab.","If 4 isn’t open, use the same clear: she clears deep and the 3 in the endzone rotate one spot (see “Clear to rotate” in the Middle tab)."]}
+ ]}
  ]},
 {id:"sarah",name:"Sarah",side:"O",sub:"Transition play",
  aim:["Create space for the iso"],vs:["Opponents lagging behind"],
@@ -916,6 +928,9 @@ var UP=["Angel","Elvy","Jess","Khei","LX","Sarah","Vivs","Wan Yi"];
 var WENYAN=["Vivs","LX","Sarah"];
 
 /* ---------- state ---------- */
+/* Plays with variants (LX: disc in the middle / on the sideline) show tabs above the field;
+   p.boards always points at the active variant's boards, so the rest of the renderer is unchanged. */
+PLAYS.forEach(function(p){if(p.variants){p.vi=0;p.boards=p.variants[0].boards;}});
 var cur={p:0,b:0,role:-1};
 /* The viewer's own name ("Who are you?"), saved per device. */
 var ME_KEY="impact-ladies-me";
@@ -1159,11 +1174,20 @@ function go(pi,bi){
   var tag=document.getElementById("sideTag");tag.className="side-tag "+p.side.toLowerCase();tag.textContent=(p.side==="O"?"Offence":"Defence")+": "+p.sub;
   document.getElementById("boardTitle").textContent="Step "+(bi+1)+" of "+p.boards.length+": "+b.t;
   document.getElementById("attack").textContent=z?"Attacking up the page ↑":"Direction of attack →";
-  svg.setAttribute("aria-label",p.name+", "+b.t);
+  svg.setAttribute("aria-label",p.name+(p.variants?", disc: "+p.variants[p.vi].label:"")+", "+b.t);
+  renderVariants(p);
   if(changedPlay) renderNav();
   renderDots();renderNotes();renderLegend(p,z);
 }
 
+function renderVariants(p){
+  var row=document.getElementById("variantsRow"),seg=document.getElementById("variants");
+  row.hidden=!p.variants;seg.innerHTML="";if(!p.variants)return;
+  p.variants.forEach(function(v,i){var b=h("button",null,v.label);b.type="button";b.setAttribute("aria-pressed",i===p.vi?"true":"false");
+    b.addEventListener("click",function(){if(i===p.vi)return;stopAuto();p.vi=i;p.boards=v.boards;go(cur.p,0);
+      var nb=document.querySelectorAll("#variants button")[i];if(nb)nb.focus();});
+    seg.appendChild(b);});
+}
 function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("auto").setAttribute("aria-pressed","false");document.getElementById("auto").textContent="Play through"; }
 document.getElementById("prev").addEventListener("click",function(){stopAuto();if(cur.b>0)go(cur.p,cur.b-1);});
 document.getElementById("next").addEventListener("click",function(){stopAuto();var n=PLAYS[cur.p].boards.length;if(cur.b<n-1)go(cur.p,cur.b+1);});

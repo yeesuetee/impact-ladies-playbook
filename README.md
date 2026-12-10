@@ -20,7 +20,7 @@ source/        The original PowerPoint deck the boards were drawn from.
 tools/        extract_boards.py (player positions from the deck), team-sheet.gs (Google
               Sheet sync), build_locked.py + login.html (the PIN-locked build).
 .github/      deploy-locked.yml publishes the PIN-locked site to Pages.
-CLAUDE.md      Context for picking this up again with Claude.
+DEVELOPMENT.md Constraints, code map and checks for working on the page.
 ```
 
 ## Run it locally

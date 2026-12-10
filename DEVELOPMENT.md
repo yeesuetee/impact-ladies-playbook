@@ -1,6 +1,6 @@
-# CLAUDE.md
+# Development notes
 
-Context for continuing work on this repo with Claude.
+Context for continuing work on this repo: constraints, a code map, assumptions and how to check changes.
 
 ## What this is
 

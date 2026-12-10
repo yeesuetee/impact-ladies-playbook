@@ -4,3 +4,4 @@ __pycache__/
 boards.json
 .venv/
 _site/
+CLAUDE.md

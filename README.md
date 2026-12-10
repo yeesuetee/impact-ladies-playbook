@@ -2,9 +2,11 @@
 
 An interactive playbook for the Impact Ladies (she.she) ultimate frisbee team, built from the 2027 playbook deck.
 
+The app has five sections, Plays, Which call?, Team, Tracker and Insights, reached from the tabs in the top bar (a bottom tab bar on phones). Each section has its own link, such as `#tracker`. The **Display** button in the top bar lets each person pick who they are (to highlight their own jobs), switch to large text, and choose a System / Light / Dark theme. These are remembered on that device.
+
 - **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
 - **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
-- **Team rules, field calls, lines and a player lookup**
+- **Team**: team rules, field calls, lines and a player lookup
 - **Game day line tracker**: log who was on each point, O or D, the main call and the result, across every game in a tournament
 - **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
 
@@ -15,7 +17,7 @@ docs/          The site. One self-contained page, no build step.
   index.html
   .nojekyll
 source/        The original PowerPoint deck the boards were drawn from.
-tools/         Script that pulls player positions out of the deck.
+tools/        Script that pulls player positions out of the deck.
 CLAUDE.md      Context for picking this up again with Claude.
 ```
 

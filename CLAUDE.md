@@ -14,18 +14,29 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - **Must keep working in both environments:**
   - Inside a claude.ai artifact, `window.claude.use("db" | "downloads" | "user")` is available and the tracker uses the shared `db`.
   - Everywhere else, `window.claude` is undefined, so the tracker falls back to `localStorage` (key `impact-ladies-tracker-v1`) and CSV export falls back to a Blob download (`FALLBACK_DL`).
-- Light and dark themes are driven by CSS variables on `:root`. Respect `prefers-reduced-motion`.
+- Light and dark themes are driven by CSS variables on `:root` (design tokens for spacing, type, radii and elevation live there too). The app bar has a **Display** button (`#dispBtn`) that opens a panel with three per-device settings, all applied by a small inline script in `<head>` before first paint where needed; storage errors are ignored:
+  - **Who are you?** (`impact-ladies-me`, global `ME`): highlights that player's jobs: a "Your jobs" card at the top of Team, `<mark>` in the line tables, the lookup preselected, a "You" tag on matching Marina's Line roles, an outline on her tracker chip, and an underline in Insights bars.
+  - **Text size** (`impact-ladies-text`): "lg" sets `data-text="lg"` on `<html>`, which overrides the type tokens and `--tap`.
+  - **Colour theme** (`impact-ladies-theme`): System / Light / Dark, applied as `data-theme`. "System" removes the key.
+- Respect `prefers-reduced-motion`. Don't carry meaning by colour alone (Insights flags use ▲/▼ as well as red/blue; tracker chips say "Last point" / "N in a row").
 
 ## Code map (all in `docs/index.html`)
+
+- **Sections (views):** the page is split into five views, one visible at a time: `plays`, `calls` (Which play do we call?), `team` (rules, field calls, lines and player lookup), `tracker` and `insights`. Each is a `section.view[data-view]`. `showView(name)` switches them, updates `aria-current` on the `.tab` buttons and the URL hash (`#tracker` etc. deep-links). The tabs sit in the sticky app bar on desktop and become a fixed bottom tab bar at 900px and below.
+- **Play picker:** `renderNav()` builds the Offence and Defence groups: a left rail on wide screens, wrapping chips under 1180px.
 
 - `PLAYS`: every play and its boards. Each board has `t` (title), `S` (smiley position), `o` (our numbered players), `d` (defender bars: `[colour, x, y, length, rotation]`), plus optional `tris`, `paths`, `zones`, `box`, `notes`, `roles`, `aim`, `vs`.
   - Coordinates are 0–1 over the field. `zoom: true` boards use the endzone close-up.
   - `paths` with `derived: 1` are drawn from the written notes, not the slides (shown in yellow and labelled on the page).
-- `SITUATIONS`: the "Which play do we call?" cards.
+- `SITUATIONS`: the "Which play do we call?" cards. Tapping one calls `showView("plays")` then `go()`.
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
 - `drawField`, `renderOverlays`, `renderTokens`, `go(playIndex, boardIndex)`: the board renderer. Tokens are keyed and animated with CSS transforms between boards.
 - **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t}]}]`, plus `roster`.
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
+- `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
+- Tracker chips show how many points in a row each player has just played. Logging a point shows a confirmation in `#trkStatus` (a live region) with an Undo; `undoPoint()` puts that point's line, side and call back in the builder.
+- The field supports swipe left/right on touch to change step; step dots mark done steps and use `aria-current="step"`.
+- A print stylesheet hides the app chrome so a play, the lines or Insights can be printed.
 - `stats()` and `renderInsights()`: all insight maths. The "over/under-played" flag threshold is ±25% of the team average.
 
 ## Assumptions from the original deck
@@ -55,4 +66,5 @@ Serve `docs/` locally (`python3 -m http.server 8000 --directory docs`) and check
 
 - Every play and every step renders, including the LX and Sarah endzone boards.
 - Logging a few points updates the score, the badges on names, Insights, and the "Which play do we call?" records.
-- Phone width (390px) has no horizontal scroll.
+- Phone width (390px) has no horizontal scroll, on every tab.
+- Both themes (System, Light and Dark in the Display panel) and Large text look right, including the field board and Insights bars.

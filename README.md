@@ -7,7 +7,7 @@ The app has five sections, Plays, Which call?, Team, Tracker and Insights, reach
 - **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
 - **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
 - **Team**: team rules, field calls, lines and a player lookup
-- **Game day line tracker**: log who was on each point, O or D, the main call, the result and an optional note, across every game in a tournament. Download any game as a CSV
+- **Game day line tracker**: log who was on each point, O or D, the main call, the result and an optional note, across every game in a tournament. Download any game as a CSV, or send every point live to a shared Google Sheet
 - **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
 
 ## Layout
@@ -51,6 +51,19 @@ Things to know before you publish:
 | GitHub Pages or a local file | The browser's local storage, on that device only |
 
 Points logged in the claude.ai artifact are not carried over to the GitHub Pages copy, and vice versa. Use **Download this game (CSV)** in the tracker, or **Download CSV** in Insights, to keep a copy.
+
+### Team sheet: one record, whoever is tracking
+
+To collect every point in one place as it's logged, from any teammate's phone:
+
+1. Create a Google Sheet, then **Extensions → Apps Script**. Paste in [`tools/team-sheet.gs`](tools/team-sheet.gs) and save.
+2. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*. Copy the web app link (it ends in `/exec`).
+3. In the playbook, open **Tracker → Team sheet**, paste the link and tap **Connect**.
+4. Tap **Copy setup link for teammates** and send it to whoever tracks next. Opening it connects their phone.
+
+Each logged point, note, undo or deleted game updates that game's rows on the sheet's **Points** tab, with these columns: game, date, opponent, point number, O/D, call, result, running score, players, note, time and who logged it. If a phone has no signal, its points wait and send when it's back online. **File → Download → CSV** in Google Sheets gives you the CSV.
+
+Anyone with the link can add rows, so keep it within the team, and don't commit it to this repo. Use one tracker per game: if two phones log the same game, the last one to send replaces the other's rows.
 
 ## Regenerating board positions
 

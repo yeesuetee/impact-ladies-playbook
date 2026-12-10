@@ -35,7 +35,8 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
 - `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
 - Each point can carry a `note` (typed in the builder before logging, or added/edited later from the log or the "Add a note" button in `#trkStatus`) and `by` (the Display panel name of whoever logged it).
-- `gameRows(g)` / `ROW_HEAD` build one row per point; the same columns go to the CSV downloads (`#trkCsv` for the current game, `#exportCsv` in Insights).
+- `gameRows(g)` / `ROW_HEAD` build one row per point; the same columns go to the CSV downloads (`#trkCsv` for the current game, `#exportCsv` in Insights) and to the team sheet.
+- **Team sheet (optional):** `sheetSend(g)` is called from `persistGame`/`persistDelete` and POSTs the whole game (`{gameId, rows}`, text/plain, `no-cors`) to a Google Apps Script web app, which replaces that game's rows. The script is `tools/team-sheet.gs` (outside `docs/`). The link is per device (`impact-ladies-sheet`); unsent games queue in `impact-ladies-sheet-pending` and retry on the next change or `online`. A `?sheet=<link>` URL connects a device, then is stripped from the address bar. Never commit a real web app link.
 - Tracker chips show how many points in a row each player has just played. Logging a point shows a confirmation in `#trkStatus` (a live region) with an Undo; `undoPoint()` puts that point's line, side and call back in the builder.
 - The field supports swipe left/right on touch to change step; step dots mark done steps and use `aria-current="step"`.
 - A print stylesheet hides the app chrome so a play, the lines or Insights can be printed.
@@ -52,7 +53,7 @@ These are not stated outright in the slides and may need confirming with the coa
 
 ## Ideas not built yet
 
-- **Shared tracker on GitHub Pages:** data is per-device there. Options: Supabase, Firebase, or a small serverless endpoint. This needs a decision on who can write.
+- **Shared tracker on GitHub Pages:** the team sheet sends points out, but each device still only sees its own games in the app. Reading the sheet back (or Supabase/Firebase) would make it two-way.
 - **Izzy (zone O) extras:**
   - Tap-to-swing passing with the zone shifting.
   - Shaded pockets.

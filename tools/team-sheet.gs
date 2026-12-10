@@ -1,0 +1,80 @@
+/**
+ * Impact Ladies tracker → Google Sheet
+ *
+ * Every time a point is logged, noted, undone or a game deleted, the playbook sends that
+ * whole game here, and this script replaces that game's rows on the "Points" tab. So the
+ * sheet is always a live copy, whoever is tracking. File → Download → CSV gives you a CSV.
+ *
+ * One-time setup (the sheet owner, about 5 minutes):
+ *  1. Create a Google Sheet, e.g. "Impact Ladies points".
+ *  2. Extensions → Apps Script. Delete what's there and paste this whole file. Save.
+ *  3. Deploy → New deployment → type "Web app".
+ *       Execute as: Me.   Who has access: Anyone.
+ *     Deploy, allow the permissions, and copy the Web app URL (ends in /exec).
+ *  4. In the playbook: Tracker → Team sheet → paste the link → Connect.
+ *  5. Tap "Copy setup link for teammates" and send it to whoever tracks next.
+ *
+ * Anyone with the link can write to this sheet, so share it only with the team.
+ * If you change this script later, use Deploy → Manage deployments → Edit → New version,
+ * so the link stays the same.
+ */
+var SHEET_NAME = 'Points';
+var HEAD = ['Game ID', 'Date', 'Opponent', 'Point', 'Side', 'Call', 'Result', 'Score',
+            'Players', 'Note', 'Logged at', 'Logged by'];
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var body = JSON.parse(e.postData.contents);
+    var id = String(body.gameId || '');
+    if (!id) return reply({ ok: false, error: 'no gameId' });
+    var rows = Array.isArray(body.rows) ? body.rows : [];
+
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+    if (sh.getLastRow() === 0) {
+      sh.appendRow(HEAD);
+      sh.setFrozenRows(1);
+      sh.getRange(1, 1, 1, HEAD.length).setFontWeight('bold');
+    }
+
+    // Remove this game's old rows, bottom up so row numbers stay valid.
+    var last = sh.getLastRow();
+    if (last > 1) {
+      var ids = sh.getRange(2, 1, last - 1, 1).getValues();
+      for (var i = ids.length - 1; i >= 0; i--) {
+        if (String(ids[i][0]) === id) sh.deleteRow(i + 2);
+      }
+    }
+
+    if (rows.length) {
+      var clean = rows.map(function (r) {
+        var out = [];
+        for (var c = 0; c < HEAD.length; c++) out.push(safe(r[c]));
+        return out;
+      });
+      sh.getRange(sh.getLastRow() + 1, 1, clean.length, HEAD.length).setValues(clean);
+    }
+    return reply({ ok: true, rows: rows.length });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Keep text as text: a note starting with "=" must not become a formula.
+function safe(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return v;
+  v = String(v).slice(0, 1000);
+  return /^[=+\-@]/.test(v) ? "'" + v : v;
+}
+
+function reply(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Opening the link in a browser shows this, so you can check the deployment works.
+function doGet() {
+  return reply({ ok: true, message: 'Impact Ladies team sheet is ready.' });
+}

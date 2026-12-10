@@ -307,6 +307,14 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .log li .pn-edit{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
 .log li .pn-edit input{flex:1 1 180px}
 .note-row .field-in{flex:1 1 200px}
+.sheet{margin-top:var(--s5);padding:0}
+.sheet summary{cursor:pointer;padding:var(--s4) var(--s5);min-height:var(--tap);display:flex;align-items:center;gap:var(--s3);font-weight:700;font-size:var(--t-lg)}
+.sheet-st{font-size:var(--t-xs);font-weight:700;padding:3px 10px;border-radius:var(--r-pill);border:1px solid var(--line-strong);color:var(--muted)}
+.sheet-st.on{color:var(--ok);border-color:currentColor}
+.sheet-st.err{color:var(--d);border-color:currentColor}
+.sheet-body{padding:0 var(--s5) var(--s5)}
+.sheet-body p{margin:0 0 var(--s3)}
+.sheet-body code{font-size:.92em;overflow-wrap:anywhere}
 .log li .who{display:block;font-size:var(--t-xs);color:var(--muted);margin-top:2px}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:var(--r-pill);margin-right:4px}
 .pill.o{background:var(--o-soft);color:var(--o)}.pill.d{background:var(--d-soft);color:var(--d)}
@@ -412,7 +420,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 
 /* Print: coaches printing a play, the lines or the stats sheet. */
 @media print{
-  .appbar,.tabs,.skip,footer,.controls,.adder,.res,.filter,.ins-bar,.sync,.trk-games,#presets,.swipe-hint,.linkbtn,.trk-status,#trkCsv,.note-row,.pn-edit{display:none!important}
+  .appbar,.tabs,.skip,footer,.controls,.adder,.res,.filter,.ins-bar,.sync,.trk-games,#presets,.swipe-hint,.linkbtn,.trk-status,.sheet,#trkCsv,.note-row,.pn-edit{display:none!important}
   body{background:#fff;color:#000;padding:0}
   .card,.kpi,.ins-grid > div,.sit{box-shadow:none;break-inside:avoid}
   .view{padding:0}
@@ -627,6 +635,20 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
         <div class="row"><button class="mini" id="trkCsv" type="button">Download this game (CSV)</button><button class="linkbtn" id="undo" type="button">Undo last point</button><button class="linkbtn" id="delGame" type="button">Delete this game</button></div>
       </div>
     </div>
+    <details class="card sheet" id="sheetBox">
+      <summary><span class="sheet-t">Team sheet</span> <span class="sheet-st" id="sheetSt">Off</span></summary>
+      <div class="sheet-body">
+        <p>Send every point to one Google Sheet as it’s logged, so whoever is tracking on the sideline adds to the same record. Notes and undos update the sheet too. In Google Sheets, <b>File → Download → CSV</b> gives you the file.</p>
+        <div id="sheetOff">
+          <p class="hint">Setting up takes about five minutes, once, by whoever owns the sheet: see <code>tools/team-sheet.gs</code> in the repo. Then paste the web app link here, or open a teammate’s setup link.</p>
+          <div class="adder"><input id="sheetUrl" class="field-in" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Team sheet web app link" autocomplete="off"><button class="ctl" id="sheetOn" type="button">Connect</button></div>
+        </div>
+        <div id="sheetOnBox" hidden>
+          <div class="row"><button class="mini" id="sheetShare" type="button">Copy setup link for teammates</button><button class="mini" id="sheetPush" type="button">Resend all games</button><button class="linkbtn" id="sheetOffBtn" type="button">Disconnect</button></div>
+          <p class="hint">Anyone with the setup link can add points to the sheet, so share it only with the team. Use one tracker per game: if two phones log the same game, the last one to send wins.</p>
+        </div>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -1230,10 +1252,11 @@ function onWriteErr(e){
 }
 function queue(key,fn){chains[key]=(chains[key]||Promise.resolve()).then(fn).catch(onWriteErr);}
 function persistGame(g){
+  sheetSend(g);
   if(DB){var body=JSON.parse(JSON.stringify(g));delete body.id;queue(g.id,function(){return DB.collection("games").doc(g.id).set(body);});}
   else lsSave();
 }
-function persistDelete(id){if(DB)queue(id,function(){return DB.collection("games").doc(id).delete();});else lsSave();}
+function persistDelete(id){sheetSend({id:id,deleted:true});if(DB)queue(id,function(){return DB.collection("games").doc(id).delete();});else lsSave();}
 function persistRoster(){if(DB)queue("roster",function(){return DB.doc("meta/roster").set({names:T.roster.slice()});});else lsSave();}
 
 /* tracker rendering */
@@ -1464,6 +1487,61 @@ document.getElementById("exportCsv").addEventListener("click",function(){
   saveCsv(games,"impact-ladies-"+(T.scope==="game"&&curGame()?fileSafe(curGame().opp):"tournament")+".csv");
 });
 document.getElementById("trkCsv").addEventListener("click",function(){var g=curGame();if(g)saveCsv([g],"impact-ladies-vs-"+fileSafe(g.opp)+"-"+fmtDate(g.createdAt)+".csv");});
+
+/* ---------- team sheet (optional) ----------
+   Posts the whole game to a Google Apps Script web app on every change; the script replaces
+   that game's rows, so undo, notes and deletes stay in step. The link is kept per device and
+   can be shared as ?sheet=<link>. Games that fail to send are retried on the next change or
+   when the device comes back online. */
+var SHEET_KEY="impact-ladies-sheet",SHEET_Q="impact-ladies-sheet-pending";
+var SHEET_URL=(function(){try{return localStorage.getItem(SHEET_KEY)||"";}catch(e){return "";}})();
+var sheetPending=(function(){try{return JSON.parse(localStorage.getItem(SHEET_Q)||"{}")||{};}catch(e){return {};}})();
+var sheetBusy=false,sheetErr=false;
+function sheetValid(u){return /^https:\/\/script\.google(usercontent)?\.com\/[^\s]+$/.test(u);}
+function sheetSavePending(){try{localStorage.setItem(SHEET_Q,JSON.stringify(sheetPending));}catch(e){}}
+function sheetSend(g){if(!SHEET_URL)return;
+  sheetPending[g.id]=g.deleted?{id:g.id,deleted:true}:{id:g.id};sheetSavePending();sheetFlush();}
+function sheetFlush(){
+  if(!SHEET_URL||sheetBusy)return;var ids=Object.keys(sheetPending);if(!ids.length){sheetErr=false;sheetRender();return;}
+  if(typeof fetch!=="function"){sheetErr=true;sheetRender();return;}
+  var id=ids[0],job=sheetPending[id],g=findGame(id);
+  var body=(job.deleted||!g)?{gameId:id,rows:[]}:{gameId:id,rows:gameRows(g)};
+  sheetBusy=true;sheetRender();
+  /* text/plain + no-cors avoids a CORS preflight, which Apps Script can't answer. The response
+     is opaque, so a resolved fetch means "delivered", and a rejection means "offline, retry". */
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})
+    .then(function(){if(sheetPending[id]===job){delete sheetPending[id];sheetSavePending();}sheetBusy=false;sheetErr=false;sheetFlush();})
+    .catch(function(){sheetBusy=false;sheetErr=true;sheetRender();});
+}
+function sheetRender(){
+  var st=document.getElementById("sheetSt");var n=Object.keys(sheetPending).length;
+  document.getElementById("sheetOff").hidden=!!SHEET_URL;document.getElementById("sheetOnBox").hidden=!SHEET_URL;
+  if(!SHEET_URL){st.textContent="Off";st.className="sheet-st";return;}
+  if(sheetErr){st.textContent=n+" game"+(n===1?"":"s")+" waiting to send";st.className="sheet-st err";}
+  else if(sheetBusy||n){st.textContent="Sending…";st.className="sheet-st on";}
+  else{st.textContent="On: up to date";st.className="sheet-st on";}
+}
+function sheetConnect(u,quiet){u=String(u||"").trim();
+  if(!sheetValid(u)){if(!quiet){var i=document.getElementById("sheetUrl");i.setAttribute("aria-invalid","true");trkStatus("That doesn’t look like a Google Apps Script web app link. It should start with https://script.google.com/.",false);}return false;}
+  SHEET_URL=u;try{localStorage.setItem(SHEET_KEY,u);}catch(e){}
+  document.getElementById("sheetUrl").removeAttribute("aria-invalid");
+  T.games.forEach(function(g){if(g.points.length)sheetPending[g.id]={id:g.id};});sheetSavePending();
+  sheetRender();sheetFlush();return true;}
+document.getElementById("sheetOn").addEventListener("click",function(){if(sheetConnect(document.getElementById("sheetUrl").value))trkStatus("Team sheet connected. Your games are being sent now.",false);});
+document.getElementById("sheetUrl").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("sheetOn").click();});
+document.getElementById("sheetOffBtn").addEventListener("click",function(){SHEET_URL="";sheetPending={};sheetErr=false;
+  try{localStorage.removeItem(SHEET_KEY);localStorage.removeItem(SHEET_Q);}catch(e){}sheetRender();trkStatus("Team sheet disconnected on this device. The sheet keeps what it already has.",false);});
+document.getElementById("sheetPush").addEventListener("click",function(){T.games.forEach(function(g){if(g.points.length)sheetPending[g.id]={id:g.id};});sheetSavePending();sheetErr=false;sheetFlush();});
+document.getElementById("sheetShare").addEventListener("click",function(){
+  var link=location.origin+location.pathname+"?sheet="+encodeURIComponent(SHEET_URL)+"#tracker";
+  var ok=function(){trkStatus("Setup link copied. Send it to whoever is tracking next.",false);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,function(){window.prompt("Copy this setup link:",link);});
+  else window.prompt("Copy this setup link:",link);});
+window.addEventListener("online",function(){sheetErr=false;sheetFlush();});
+(function(){var m=/[?&]sheet=([^&#]+)/.exec(location.search);if(!m)return;
+  var u="";try{u=decodeURIComponent(m[1]);}catch(e){}
+  if(sheetConnect(u,true)&&history.replaceState){history.replaceState(null,"",location.pathname+location.hash);}})();
+sheetRender();sheetFlush();
 
 function renderAllData(){renderTracker();renderInsights();renderFinder();}
 

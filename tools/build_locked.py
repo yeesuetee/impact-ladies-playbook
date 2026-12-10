@@ -11,6 +11,7 @@ is read from the environment (a GitHub Actions secret) and is never written to t
 Needs: pip install cryptography
 """
 import base64
+import hashlib
 import html
 import json
 import os
@@ -52,6 +53,17 @@ def main(src: str, out: str) -> None:
             sys.exit("Couldn't find SHEET_DEFAULT in index.html")
         page = page.replace(marker, b"var SHEET_DEFAULT=" + json.dumps(sheet).encode() + b";")
         print("Team sheet link built in.")
+
+    # Optional: coach PIN for the Insights coach view (COACH_PIN secret). Only its SHA-256 goes
+    # into the encrypted page. Without it the coach view is open to everyone with the team PIN.
+    coach = os.environ.get("COACH_PIN", "").strip()
+    if coach:
+        marker = b'var COACH_HASH="";'
+        if page.count(marker) != 1:
+            sys.exit("Couldn't find COACH_HASH in index.html")
+        digest = hashlib.sha256(coach.encode("utf-8")).hexdigest()
+        page = page.replace(marker, b'var COACH_HASH="' + digest.encode() + b'";')
+        print("Coach PIN built in.")
 
     salt, iv = SALT, os.urandom(12)
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(pin.encode("utf-8"))

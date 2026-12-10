@@ -1780,8 +1780,15 @@ function renderCoachInsights(){
 var INS_VIEW_KEY="impact-ladies-insview",COACH_KEY="impact-ladies-coach";
 T.insView=(function(){try{return localStorage.getItem(INS_VIEW_KEY)||"team";}catch(e){return "team";}})();
 T.coach=(function(){try{return sessionStorage.getItem(COACH_KEY)==="1";}catch(e){return false;}})();
-/* The coach PIN lives in the team sheet's Apps Script (script property COACH_PIN), never in this page. */
-function coachCheck(pin,cb){sheetGet({action:"coach",pin:pin}).then(function(r){cb(r&&r.coach===true?"ok":r&&r.ok&&r.coach===undefined?"old":"no");}).catch(function(){cb("offline");});}
+/* Coach PIN: the deploy fills COACH_HASH with the SHA-256 of the COACH_PIN secret (inside the
+   encrypted page). Empty, as here and locally, means the coach view is open to everyone. */
+var COACH_HASH="";
+function coachCheck(pin,cb){
+  if(!(window.crypto&&crypto.subtle&&window.TextEncoder)){cb(false);return;}
+  crypto.subtle.digest("SHA-256",new TextEncoder().encode(pin)).then(function(buf){
+    var hex=Array.prototype.map.call(new Uint8Array(buf),function(b){return (b<16?"0":"")+b.toString(16);}).join("");
+    cb(hex===COACH_HASH);}).catch(function(){cb(false);});
+}
 
 function gameFlow(g){
   var us=0,them=0,flow=[[0,0]],run=0,best=0,bounceN=0,bounceW=0,holds=0,breaks=0,o=0,d=0,prev=null;
@@ -2018,11 +2025,10 @@ function renderCoachLock(body){
   var b=h("button","ctl primary","Unlock");b.type="submit";f.appendChild(inp);f.appendChild(b);c.appendChild(f);
   var err=h("p","err");err.setAttribute("role","alert");c.appendChild(err);
   c.appendChild(h("p","hint","Stays unlocked until this tab is closed."));
-  if(!SHEET_URL&&!window.__SHEET_MOCK){inp.disabled=true;b.disabled=true;err.textContent="The coach view needs the team sheet. Connect it in Tracker → Team sheet.";}
   f.addEventListener("submit",function(ev){ev.preventDefault();b.disabled=true;err.textContent="";
-    coachCheck(inp.value.trim(),function(r){b.disabled=false;
-      if(r==="ok"){T.coach=true;try{sessionStorage.setItem(COACH_KEY,"1");}catch(e){}renderInsights();}
-      else{err.textContent=r==="offline"?"Can’t reach the team sheet. Check your connection and try again.":r==="old"?"The team sheet script needs updating before the coach view works.":"That PIN didn’t work.";inp.select();}});});
+    coachCheck(inp.value.trim(),function(ok){b.disabled=false;
+      if(ok){T.coach=true;try{sessionStorage.setItem(COACH_KEY,"1");}catch(e){}renderInsights();}
+      else{err.textContent="That PIN didn’t work.";inp.select();}});});
   body.appendChild(c);
 }
 
@@ -2103,10 +2109,11 @@ function renderInsightsBody(){
   insGamePicker();insDataNote();
   Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){b.setAttribute("aria-pressed",b.dataset.scope===T.scope?"true":"false");});
   Array.prototype.forEach.call(document.querySelectorAll("[data-insview]"),function(b){b.setAttribute("aria-pressed",b.dataset.insview===T.insView?"true":"false");});
-  document.getElementById("coachTab").textContent=T.coach?"Coach":"Coach 🔒";
+  var open=!COACH_HASH||T.coach;
+  document.getElementById("coachTab").textContent=open?"Coach":"Coach 🔒";
   var body=document.getElementById("insBody");
   if(T.insView==="coach"){
-    if(T.coach){renderCoachInsights();return;}
+    if(open){renderCoachInsights();return;}
     body.innerHTML="";document.getElementById("exportCsv").hidden=true;renderCoachLock(body);return;}
   body.innerHTML="";document.getElementById("exportCsv").hidden=true;
   renderTeamInsights(body,insScope());

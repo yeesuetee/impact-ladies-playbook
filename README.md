@@ -7,7 +7,7 @@ The app has five sections, Plays, Which call?, Team, Tracker and Insights, reach
 - **Play boards**: Default, Izzy, LX, Sarah and Wen Yan (offence), and Marina's Line and Amy (defence), with animated step-throughs and tap-to-highlight roles
 - **Which play do we call?**: situation cards that open the matching play, with a record of how each call has gone in logged points
 - **Team**: team rules, field calls, lines and a player lookup
-- **Game day line tracker**: log who was on each point, O or D, the main call, the result, an optional note and (optionally) who scored, assisted and made the hockey assist, across every game in a tournament. Download any game as a CSV, or send every point live to a shared Google Sheet
+- **Game day line tracker**: log who was on each point, O or D, the main call, the result, an optional note and (optionally) who scored, assisted and made the hockey assist, across every game in a tournament. Edit or delete any logged point afterwards. Download any game as a CSV, or send every point live to a shared Google Sheet
 - **Insights**: hold and break rates, points played per player against the team average, longest back-to-back runs, call success rates, and a CSV export
 
 ## Layout

@@ -300,12 +300,20 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .res .them{background:var(--d-fill)}
 .res button:disabled{opacity:.4;box-shadow:none}
 .log ol{margin:0;padding-left:0;list-style:none;max-height:520px;overflow:auto}
+.log ol.editing{max-height:none;overflow:visible}
 .log li{border-bottom:1px solid var(--line);padding:var(--s3) 0;font-size:15px}
 .log li:last-child{border-bottom:0}
 .log li .pnote{display:block;margin-top:4px;padding:4px 10px;border-left:3px solid var(--line-strong);font-size:var(--t-sm);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 .log li .pn-act{min-height:32px;font-size:var(--t-xs);margin-left:-4px}
-.log li .pn-edit{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
-.log li .pn-edit input{flex:1 1 180px}
+.log li .pn-edit{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s3);padding:var(--s4);border:1px solid var(--line-strong);border-radius:var(--r-md);background:var(--surface-2)}
+.pn-edit .pe-row{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap}
+.pn-edit .pe-col{flex-direction:column;align-items:stretch;gap:var(--s2)}
+.pn-edit .lbl{font-weight:700;font-size:var(--t-sm)}
+.pn-edit .pe-row .field-in{flex:1 1 160px}
+.pe-line{display:flex;flex-wrap:wrap;gap:6px}
+.pe-line .mini[aria-pressed="true"]{background:var(--disc);color:var(--on-disc);border-color:var(--disc)}
+.pn-edit .pe-act{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
+.pn-edit .pe-act .danger{margin-left:auto;color:var(--d)}
 .note-row .field-in{flex:1 1 200px}
 .scorers{border:0;margin:var(--s3) 0 0;padding:0;min-width:0}
 .scorers legend{padding:0;font-weight:700;font-size:var(--t-sm);margin-bottom:var(--s2)}
@@ -1322,7 +1330,7 @@ function renderTracker(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
   ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
   /* log */
-  var ol=document.getElementById("pointLog");ol.innerHTML="";
+  var ol=document.getElementById("pointLog");ol.innerHTML="";ol.classList.toggle("editing",T.editing>=0&&T.canWrite);
   if(!g){ol.appendChild(h("li",null,"Start a game to begin logging."));}
   else if(!g.points.length){ol.appendChild(h("li",null,"No points yet. Pick the line and log the first point."));}
   else{ g.points.slice().reverse().forEach(function(p,ri){var i=g.points.length-ri;
@@ -1333,28 +1341,12 @@ function renderTracker(){
     li.appendChild(h("span","who",p.line.join(", ")));
     var pi=i-1;
     if(T.editing===pi&&T.canWrite){
-      var fm=h("div","pn-edit");var inp=h("input","field-in");inp.value=p.note||"";inp.maxLength=200;inp.setAttribute("aria-label","Note for point "+i);inp.placeholder="Note (optional)";
-      var sv=h("button","ctl","Save");sv.type="button";var cn=h("button","linkbtn","Cancel");cn.type="button";
-      var scs=null;
-      if(p.result==="us"){scs={};var box=h("div","pn-sc");var ln=p.line.slice().sort(function(a,b){return a.localeCompare(b);});
-        [["goal","Goal"],["assist","Assist"],["hockey","Hockey assist"]].forEach(function(k){var lb=h("label",null,k[1]);var se=h("select","field-in");
-          fillWho(se,ln,p[k[0]]||"","—");lb.appendChild(se);box.appendChild(lb);scs[k[0]]=se;});
-        fm.appendChild(box);}
-      var done=function(save){if(save){var v=inp.value.trim();if(v)p.note=v;else delete p.note;
-          if(scs)Object.keys(scs).forEach(function(k){if(scs[k].value)p[k]=scs[k].value;else delete p[k];});
-          persistGame(g);renderAllData();}
-        T.editing=-1;renderTracker();
-        var b=document.querySelector('[data-note-pt="'+pi+'"]');if(b)b.focus();};
-      sv.addEventListener("click",function(){done(true);});cn.addEventListener("click",function(){done(false);});
-      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();done(true);}else if(e.key==="Escape"){done(false);}});
-      fm.appendChild(inp);fm.appendChild(sv);fm.appendChild(cn);li.appendChild(fm);
-      setTimeout(function(){inp.focus();},0);
+      li.appendChild(pointEditor(g,pi));
     }else{
       var sl=scoreLine(p);if(sl)li.appendChild(h("span","scr",sl));
       if(p.note)li.appendChild(h("span","pnote",p.note));
-      var has=p.note||p.goal||p.assist||p.hockey;var lab=has?"Edit":(p.result==="us"?"Add scorer or note":"Add note");
-      if(T.canWrite){var nb=h("button","linkbtn pn-act",lab);nb.type="button";nb.setAttribute("data-note-pt",String(pi));
-        nb.setAttribute("aria-label",lab+" for point "+i);
+      if(T.canWrite){var nb=h("button","linkbtn pn-act","Edit point");nb.type="button";nb.setAttribute("data-note-pt",String(pi));
+        nb.setAttribute("aria-label","Edit point "+i);
         nb.addEventListener("click",function(){T.editing=pi;renderTracker();});li.appendChild(nb);}
     }
     ol.appendChild(li);});}
@@ -1363,6 +1355,70 @@ function renderTracker(){
   document.getElementById("trkCsv").hidden=!(g&&g.points.length);
 }
 
+/* Inline editor for any logged point: side, result, line, call, note and scorers, or delete it.
+   Saving goes through persistGame, so the team sheet gets the change too. */
+function pointEditor(g,pi){
+  var p=g.points[pi],n=pi+1;
+  var D={side:p.side,result:p.result,line:p.line.slice(),call:p.call||"",note:p.note||"",goal:p.goal||"",assist:p.assist||"",hockey:p.hockey||""};
+  var fm=h("div","pn-edit");fm.setAttribute("role","group");fm.setAttribute("aria-label","Edit point "+n);
+  function focusBack(){setTimeout(function(){var b=document.querySelector('[data-note-pt="'+pi+'"]');if(b)b.focus();},0);}
+  function seg(label,opts,key){var row=h("div","pe-row");var lb=h("span","lbl",label);row.appendChild(lb);
+    var sg=h("div","seg");sg.setAttribute("role","group");sg.setAttribute("aria-label",label);
+    opts.forEach(function(o){var b=h("button",null,o[1]);b.type="button";b.setAttribute("aria-pressed",D[key]===o[0]?"true":"false");
+      b.addEventListener("click",function(){D[key]=o[0];Array.prototype.forEach.call(sg.children,function(x,j){x.setAttribute("aria-pressed",opts[j][0]===D[key]?"true":"false");});update();});
+      sg.appendChild(b);});
+    row.appendChild(sg);return row;}
+  fm.appendChild(seg("We were on",[["O","Offence"],["D","Defence"]],"side"));
+  fm.appendChild(seg("Result",[["us","We scored"],["them","They scored"]],"result"));
+  /* line */
+  var lw=h("div","pe-row pe-col");lw.appendChild(h("span","lbl","On the line"));
+  var lc=h("div","pe-line");var names=T.roster.slice();D.line.forEach(function(x){if(names.indexOf(x)<0)names.push(x);});
+  names.sort(function(a,b){return a.localeCompare(b);}).forEach(function(nm){var b=h("button","mini",nm);b.type="button";
+    b.setAttribute("aria-pressed",D.line.indexOf(nm)>=0?"true":"false");
+    b.addEventListener("click",function(){var k=D.line.indexOf(nm);if(k>=0)D.line.splice(k,1);else D.line.push(nm);b.setAttribute("aria-pressed",k>=0?"false":"true");update();});
+    lc.appendChild(b);});
+  var cnt=h("span","selc");lw.appendChild(lc);lw.appendChild(cnt);fm.appendChild(lw);
+  /* call */
+  var cr=h("label","pe-row");cr.appendChild(h("span","lbl","Main call"));var cs=h("select","field-in");
+  CALLS.forEach(function(k){var o=h("option",null,k[1]);o.value=k[0];cs.appendChild(o);});cs.value=D.call;
+  cs.addEventListener("change",function(){D.call=cs.value;});cr.appendChild(cs);fm.appendChild(cr);
+  /* scorers */
+  var box=h("div","pn-sc"),scs={};
+  [["goal","Goal"],["assist","Assist"],["hockey","Hockey assist"]].forEach(function(k){var lb=h("label",null,k[1]);var se=h("select","field-in");
+    se.addEventListener("change",function(){D[k[0]]=se.value;});lb.appendChild(se);box.appendChild(lb);scs[k[0]]=se;});
+  fm.appendChild(box);
+  /* note */
+  var inp=h("input","field-in");inp.value=D.note;inp.maxLength=200;inp.placeholder="Note (optional)";inp.setAttribute("aria-label","Note for point "+n);
+  inp.addEventListener("input",function(){D.note=inp.value;});fm.appendChild(inp);
+  /* actions */
+  var act=h("div","pe-act");
+  var sv=h("button","ctl","Save changes");sv.type="button";var cn=h("button","linkbtn","Cancel");cn.type="button";
+  var del=h("button","linkbtn danger","Delete this point");del.type="button";
+  act.appendChild(sv);act.appendChild(cn);act.appendChild(del);fm.appendChild(act);
+  function update(){
+    cnt.textContent=D.line.length+" of 7 on the line"+(D.line.length>7?": that’s too many":"");
+    sv.disabled=!D.line.length||D.line.length>7;
+    box.hidden=D.result!=="us";
+    var ln=D.line.slice().sort(function(a,b){return a.localeCompare(b);});
+    Object.keys(scs).forEach(function(k){if(D[k]&&ln.indexOf(D[k])<0)D[k]="";fillWho(scs[k],ln,D[k],"—");});
+  }
+  function save(){if(sv.disabled)return;
+    p.side=D.side;p.result=D.result;p.line=D.line.slice();p.call=D.call;
+    var v=D.note.trim();if(v)p.note=v;else delete p.note;
+    ["goal","assist","hockey"].forEach(function(k){if(D.result==="us"&&D[k])p[k]=D[k];else delete p[k];});
+    if(pi===g.points.length-1)T.side=p.result==="us"?"D":"O";
+    T.editing=-1;persistGame(g);renderAllData();trkStatus("Point "+n+" updated.",false);focusBack();}
+  sv.addEventListener("click",save);
+  cn.addEventListener("click",function(){T.editing=-1;renderTracker();focusBack();});
+  del.addEventListener("click",function(){if(!confirm("Delete point "+n+"? The points after it move up one."))return;
+    g.points.splice(pi,1);if(!g.points.length||pi===g.points.length)T.side=g.points.length?(g.points[g.points.length-1].result==="us"?"D":"O"):"O";
+    T.editing=-1;persistGame(g);renderAllData();trkStatus("Point "+n+" deleted.",false);});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();save();}});
+  fm.addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();cn.click();}});
+  update();
+  setTimeout(function(){var f=fm.querySelector("button");if(f)f.focus();},0);
+  return fm;
+}
 function logPoint(r){
   var g=curGame();if(!g||!T.canWrite||!T.sel.length||T.sel.length>7)return;
   var pt={side:T.side,line:T.sel.slice(),call:T.call,result:r,t:Date.now()};

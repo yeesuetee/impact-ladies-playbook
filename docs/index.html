@@ -151,6 +151,13 @@ nav.plays{position:sticky;top:calc(var(--appbar-h) + env(safe-area-inset-top,0px
 .side-tag.d{background:var(--d-soft);color:var(--d)}
 .board-title{color:var(--muted);font-size:var(--t-md);margin-top:var(--s1)}
 .attack{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--t-sm);white-space:nowrap;padding-bottom:2px}
+.attack[hidden]{display:none}
+.dir{display:flex;align-items:center;gap:3px;height:30px;margin-bottom:var(--s2);color:var(--surface-3)}
+.dir[hidden]{display:none}
+.dir-s{flex:0 0 5px;height:20px;background:currentColor;border-radius:1px}
+.dir-s:nth-child(3){margin-right:2px}
+.dir-body{flex:1;height:20px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:var(--t-xs);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;color:var(--ink)}
+.dir-head{flex:0 0 18px;height:30px;fill:currentColor;margin-left:-3px}
 .field-wrap{background:var(--turf);border-radius:var(--r-lg);padding:8px;box-shadow:var(--e2)}
 svg.field{display:block;width:100%;height:auto;touch-action:manipulation}
 .tok{transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .45s}
@@ -524,6 +531,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
         <span class="lbl" id="variantsLbl">Where’s the disc?</span>
         <div class="seg" id="variants" role="group" aria-labelledby="variantsLbl"></div>
       </div>
+      <div class="dir" id="dir"><span class="dir-s"></span><span class="dir-s"></span><span class="dir-s"></span><span class="dir-body">Direction of attack</span><svg class="dir-head" viewBox="0 0 18 32" aria-hidden="true"><path d="M0 0L18 16L0 32z"/></svg></div>
       <div class="field-wrap">
         <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
       </div>
@@ -767,7 +775,7 @@ var PLAYS=[
   {t:"Clear: 6 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.758,.518],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.797,.569,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
-   paths:[{p:[[.522,.126],[.50,.30],[.53,.45]],derived:1},{p:[[.898,.115],[.72,.09],[.55,.12]],derived:1,alt:1},{p:[[.758,.518],[.84,.34],[.89,.16]],derived:1,alt:1}],
+   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.898,.115],[.55,.124]],derived:1,alt:1},{p:[[.758,.518],[.89,.16]],derived:1,alt:1}],
    derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
    notes:["(4) is in the attacking point. If she isn’t open, the back line starts to rotate.","(6) cuts from the back middle into the centre.","(5) slides along the back to the back middle.","(4) clears out of the attacking point to the back right corner."],
    roles:[{k:"6",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o6"]},
@@ -775,7 +783,7 @@ var PLAYS=[
           {k:"4",label:"Clears",t:"Clear out of the attacking point to the back right.",ids:["o4"]}]},
   {t:"Rotate: 5 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.522,.126],6:[.541,.488],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.587,.488,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   paths:[{p:[[.522,.126],[.50,.30],[.53,.45]],derived:1},{p:[[.541,.488],[.34,.40],[.16,.16]],derived:1,alt:1},{p:[[.136,.121],[.33,.09],[.50,.12]],derived:1,alt:1}],
+   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.541,.488],[.16,.15]],derived:1,alt:1},{p:[[.136,.121],[.495,.125]],derived:1,alt:1}],
    derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
    notes:["(6) is in the centre. If she isn’t open, the triangle turns again.","(5), now in the back middle, cuts into the centre.","(6) clears to the back left corner.","(7) slides from the back left to the back middle."],
    roles:[{k:"5",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o5"]},
@@ -783,7 +791,7 @@ var PLAYS=[
           {k:"7",label:"Back middle",t:"Slide from the back left to the middle.",ids:["o7"]}]},
   {t:"Rotate: 7 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.541,.488],6:[.136,.121],7:[.522,.126]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.587,.488,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   paths:[{p:[[.522,.126],[.50,.30],[.53,.45]],derived:1},{p:[[.541,.488],[.74,.40],[.88,.16]],derived:1,alt:1},{p:[[.898,.115],[.72,.09],[.55,.12]],derived:1,alt:1}],
+   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.541,.488],[.875,.15]],derived:1,alt:1},{p:[[.898,.115],[.55,.124]],derived:1,alt:1}],
    derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
    notes:["(5) is in the centre. If she isn’t open, keep turning.","(7), now in the back middle, cuts into the centre.","(5) clears to the back right corner.","(4) slides from the back right to the back middle."],
    roles:[{k:"7",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o7"]},
@@ -981,7 +989,6 @@ function drawField(z){
     el("rect",{x:10,y:10,width:38,height:hh-20,fill:"#ffffff",opacity:.07},g);
     el("line",{x1:48,y1:10,x2:48,y2:hh-10,stroke:"#F4F7F2","stroke-width":2,opacity:.85},g);
     el("line",{x1:W/2,y1:10,x2:W/2,y2:hh-10,stroke:"#F4F7F2","stroke-width":1,"stroke-dasharray":"2 8",opacity:.5},g);
-    var t=el("text",{x:W-29,y:hh/2,fill:"#F4F7F2",opacity:.6,"font-size":13,"text-anchor":"middle",transform:"rotate(90 "+(W-29)+" "+hh/2+")","font-family":"Atkinson Hyperlegible, sans-serif"},g);t.textContent="their endzone";
   } else {
     var gl=.6*hh;
     el("rect",{x:0,y:0,width:W,height:gl,fill:"#3B7E4C",rx:8},g);
@@ -1187,7 +1194,8 @@ function go(pi,bi){
   document.getElementById("playName").textContent=p.name;
   var tag=document.getElementById("sideTag");tag.className="side-tag "+p.side.toLowerCase();tag.textContent=(p.side==="O"?"Offence":"Defence")+": "+p.sub;
   document.getElementById("boardTitle").textContent="Step "+(bi+1)+" of "+p.boards.length+": "+b.t;
-  document.getElementById("attack").textContent=z?"Attacking up the page ↑":"Direction of attack →";
+  var at=document.getElementById("attack");at.textContent=z?"Attacking up the page ↑":"";at.hidden=!z;
+  document.getElementById("dir").hidden=z;
   svg.setAttribute("aria-label",p.name+(p.variants?", disc: "+p.variants[p.vi].label:"")+", "+b.t);
   renderVariants(p);
   if(changedPlay) renderNav();

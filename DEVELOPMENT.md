@@ -33,6 +33,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
 - `drawField`, `renderOverlays`, `renderTokens`, `go(playIndex, boardIndex)`: the board renderer. Tokens are keyed and animated with CSS transforms between boards.
 - Full-field boards show a striped "Direction of attack" arrow (`#dir`) above the field, pointing right as on the slides; endzone close-ups (`zoom`) show it pointing up beside the field instead (`#dirUp`).
+- `drawZones(z, hh)` draws zones 1–3 on every board: faint dashed lines and small labels. Facing the direction of attack, zone 1 is on the left and zone 3 on the right, so on full-field boards they run top to bottom (labels in the right endzone), and on endzone close-ups left to right (labels along the top edge).
 - `lxClear(c)` builds the four LX clearing-rotation boards; the Middle and Sideline variants call it with `LX_MID` / `LX_SIDE` (disc, handler-side players, attacking point and defenders that differ).
 - **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t, note?, by?, goal?, assist?, hockey?}]}]`, plus `roster`. Builder state: `side`, `sel`, `call`, `note`, `goal: {s, a, h}`; `editing` is the index of the point open in the log editor (-1 when none).
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.

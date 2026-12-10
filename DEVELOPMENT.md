@@ -53,7 +53,7 @@ These are not stated outright in the slides and may need confirming with the coa
 - **"UP" sheet:** read as the D-line roster.
 - **Coach's take boxes:** suggestions added during the build, not from the deck.
 - **Amy calls:** Amy vs vert and Amy vs ho are logged as one call ("amy") in the tracker.
-- **LX clear into Default** (from the team, not in the deck; Middle tab): if 4 isn't open, 6 cuts into the centre and becomes Default's initiator (Default's 4). The others take the Default (Hex – Centre) spots in LX numbers: 5 back middle (Default's 7), 7 left wing (Default's 6), 4 right wing (Default's 5). Then Default runs with triangles 7·6·5 and 6·5·4. Confirmed by the user.
+- **LX clearing rotation** (from the team's newer slides, `source/For Suet.pptx`, not in the original deck; Middle tab): if 4 isn't open in the attacking point, the back line rotates through the centre. 6 cuts in, 5 slides to the back middle, 4 clears to the back right; then 5 cuts in, 6 clears back left, 7 slides to the middle; then 7 cuts in, 5 clears back right, 4 slides to the middle. The positions are from the slides; the yellow arrows are drawn between them.
 
 ## Ideas not built yet
 

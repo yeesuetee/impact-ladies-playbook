@@ -3,6 +3,8 @@
 # Setup (once):
 #   1. Settings → Secrets and variables → Actions → New repository secret
 #        Name: PLAYBOOK_PIN   Value: the team PIN (6+ digits recommended)
+#      Optional: TEAM_SHEET_URL = the Google Apps Script /exec link, so every phone
+#      sends points to the team sheet by default (see tools/team-sheet.gs).
 #   2. Settings → Pages → Build and deployment → Source: "GitHub Actions"
 #      (instead of "Deploy from a branch", which would publish docs/ unlocked).
 # To change the PIN: update the secret, then Actions → this workflow → Run workflow.
@@ -34,10 +36,12 @@ jobs:
       - name: Encrypt the playbook with the team PIN
         env:
           PLAYBOOK_PIN: ${{ secrets.PLAYBOOK_PIN }}
+          TEAM_SHEET_URL: ${{ secrets.TEAM_SHEET_URL }}
         run: python tools/build_locked.py docs _site
       - name: Check the plain playbook is not in the output
         run: |
           ! grep -rqF -- "renderTracker" _site || { echo "Unencrypted playbook found in output"; exit 1; }
+          ! grep -rqF -- "script.google.com/macros" _site || { echo "Team sheet link found in output"; exit 1; }
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

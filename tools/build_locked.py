@@ -12,7 +12,9 @@ Needs: pip install cryptography
 """
 import base64
 import html
+import json
 import os
+import re
 import shutil
 import sys
 
@@ -38,6 +40,18 @@ def main(src: str, out: str) -> None:
 
     with open(os.path.join(src, "index.html"), "rb") as f:
         page = f.read()
+
+    # Optional: build the team sheet link in (TEAM_SHEET_URL secret). It ends up inside the
+    # encrypted page only, so it never appears in the repo or the public site.
+    sheet = os.environ.get("TEAM_SHEET_URL", "").strip()
+    if sheet:
+        if not re.fullmatch(r"https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec", sheet):
+            sys.exit("TEAM_SHEET_URL should look like https://script.google.com/macros/s/.../exec")
+        marker = b'var SHEET_DEFAULT="";'
+        if page.count(marker) != 1:
+            sys.exit("Couldn't find SHEET_DEFAULT in index.html")
+        page = page.replace(marker, b"var SHEET_DEFAULT=" + json.dumps(sheet).encode() + b";")
+        print("Team sheet link built in.")
 
     salt, iv = SALT, os.urandom(12)
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITERATIONS).derive(pin.encode("utf-8"))

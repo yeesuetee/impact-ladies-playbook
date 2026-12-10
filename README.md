@@ -84,6 +84,8 @@ To collect every point in one place as it's logged, from any teammate's phone:
 3. In the playbook, open **Tracker → Team sheet**, paste the link and tap **Connect**.
 4. Tap **Copy setup link for teammates** and send it to whoever tracks next. Opening it connects their phone.
 
+**Or build the link in, so every phone uses the sheet by default:** add the `/exec` link as a second repository secret, `TEAM_SHEET_URL`, and re-run the deploy. It is added to the playbook before encryption, so only people with the PIN can see it, and it never appears in the repo. Anyone can still tap **Disconnect** to stop sending from their phone.
+
 Each logged point, note, undo or deleted game updates that game's rows on the sheet's **Points** tab, with these columns: game, date, opponent, point number, O/D, call, result, running score, players, note, time and who logged it. If a phone has no signal, its points wait and send when it's back online. **File → Download → CSV** in Google Sheets gives you the CSV.
 
 Anyone with the link can add rows, so keep it within the team, and don't commit it to this repo. Use one tracker per game: if two phones log the same game, the last one to send replaces the other's rows.

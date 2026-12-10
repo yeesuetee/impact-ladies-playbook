@@ -1499,7 +1499,11 @@ document.getElementById("trkCsv").addEventListener("click",function(){var g=curG
    can be shared as ?sheet=<link>. Games that fail to send are retried on the next change or
    when the device comes back online. */
 var SHEET_KEY="impact-ladies-sheet",SHEET_Q="impact-ladies-sheet-pending";
-var SHEET_URL=(function(){try{return localStorage.getItem(SHEET_KEY)||"";}catch(e){return "";}})();
+/* The deploy workflow fills SHEET_DEFAULT from the TEAM_SHEET_URL secret, inside the encrypted page.
+   It stays empty in the repo. Stored value: a link (connected by hand), "default" or "off". */
+var SHEET_DEFAULT="";
+var sheetStored=(function(){try{return localStorage.getItem(SHEET_KEY);}catch(e){return null;}})();
+var SHEET_URL=sheetStored==="off"?"":(sheetStored&&sheetStored!=="default")?sheetStored:SHEET_DEFAULT;
 var sheetPending=(function(){try{return JSON.parse(localStorage.getItem(SHEET_Q)||"{}")||{};}catch(e){return {};}})();
 var sheetBusy=false,sheetErr=false;
 function sheetValid(u){return /^https:\/\/script\.google(usercontent)?\.com\/[^\s]+$/.test(u);}
@@ -1521,6 +1525,7 @@ function sheetFlush(){
 function sheetRender(){
   var st=document.getElementById("sheetSt");var n=Object.keys(sheetPending).length;
   document.getElementById("sheetOff").hidden=!!SHEET_URL;document.getElementById("sheetOnBox").hidden=!SHEET_URL;
+  document.getElementById("sheetShare").hidden=!SHEET_URL||SHEET_URL===SHEET_DEFAULT;
   if(!SHEET_URL){st.textContent="Off";st.className="sheet-st";return;}
   if(sheetErr){st.textContent=n+" game"+(n===1?"":"s")+" waiting to send";st.className="sheet-st err";}
   else if(sheetBusy||n){st.textContent="Sending…";st.className="sheet-st on";}
@@ -1535,7 +1540,7 @@ function sheetConnect(u,quiet){u=String(u||"").trim();
 document.getElementById("sheetOn").addEventListener("click",function(){if(sheetConnect(document.getElementById("sheetUrl").value))trkStatus("Team sheet connected. Your games are being sent now.",false);});
 document.getElementById("sheetUrl").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("sheetOn").click();});
 document.getElementById("sheetOffBtn").addEventListener("click",function(){SHEET_URL="";sheetPending={};sheetErr=false;
-  try{localStorage.removeItem(SHEET_KEY);localStorage.removeItem(SHEET_Q);}catch(e){}sheetRender();trkStatus("Team sheet disconnected on this device. The sheet keeps what it already has.",false);});
+  try{if(SHEET_DEFAULT)localStorage.setItem(SHEET_KEY,"off");else localStorage.removeItem(SHEET_KEY);localStorage.removeItem(SHEET_Q);}catch(e){}sheetRender();trkStatus("Team sheet disconnected on this device. The sheet keeps what it already has.",false);});
 document.getElementById("sheetPush").addEventListener("click",function(){T.games.forEach(function(g){if(g.points.length)sheetPending[g.id]={id:g.id};});sheetSavePending();sheetErr=false;sheetFlush();});
 document.getElementById("sheetShare").addEventListener("click",function(){
   var link=location.origin+location.pathname+"?sheet="+encodeURIComponent(SHEET_URL)+"#tracker";
@@ -1543,10 +1548,17 @@ document.getElementById("sheetShare").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,function(){window.prompt("Copy this setup link:",link);});
   else window.prompt("Copy this setup link:",link);});
 window.addEventListener("online",function(){sheetErr=false;sheetFlush();});
-(function(){var m=/[?&]sheet=([^&#]+)/.exec(location.search);if(!m)return;
-  var u="";try{u=decodeURIComponent(m[1]);}catch(e){}
-  if(sheetConnect(u,true)&&history.replaceState){history.replaceState(null,"",location.pathname+location.hash);}})();
-sheetRender();sheetFlush();
+/* Runs after the saved games are loaded, so connecting can queue them. */
+function sheetInit(){
+  var m=/[?&]sheet=([^&#]+)/.exec(location.search);
+  if(m){var u="";try{u=decodeURIComponent(m[1]);}catch(e){}
+    if(sheetConnect(u,true)&&history.replaceState){history.replaceState(null,"",location.pathname+location.hash);}}
+  else if(SHEET_DEFAULT&&!sheetStored){
+    /* First visit with the team sheet built in: send any games already on this device once. */
+    try{localStorage.setItem(SHEET_KEY,"default");}catch(e){}
+    T.games.forEach(function(g){if(g.points.length)sheetPending[g.id]={id:g.id};});sheetSavePending();}
+  sheetRender();sheetFlush();
+}
 
 function renderAllData(){renderTracker();renderInsights();renderFinder();}
 
@@ -1574,6 +1586,7 @@ function initCaps(){
   }).catch(function(){syncNote("Saved on this device only.");});
 }
 renderAllData();
+sheetInit();
 initCaps();
 
 /* ---------- sections (views) ---------- */

@@ -474,6 +474,11 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
             <button type="button" data-theme-opt="dark"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Dark</button>
           </div>
         </div>
+        <div class="blk" id="lockBlk" hidden>
+          <h2>Team PIN</h2>
+          <button type="button" class="mini" id="lockBtn">Sign out on this device</button>
+          <p class="hint">Asks for the PIN again next time. Logged points stay on this device.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -1647,6 +1652,9 @@ function dispLabel(){
   dispBtn.classList.toggle("has-me",!!ME);
   dispBtn.setAttribute("aria-label","Display settings"+(ME?", you are "+ME:""));
 }
+/* Only the PIN-locked GitHub Pages build (tools/login.html) sets __PIN_LOCKED. */
+if(window.__PIN_LOCKED){document.getElementById("lockBlk").hidden=false;
+  document.getElementById("lockBtn").addEventListener("click",function(){try{localStorage.removeItem("impact-ladies-key");}catch(e){}location.reload();});}
 function fillMe(){
   var names=uniq(Object.keys(PEOPLE).concat(T.roster)).sort(function(a,b){return a.localeCompare(b);});
   meSel.innerHTML="";var o0=h("option",null,"Not set (coach or guest)");o0.value="";meSel.appendChild(o0);

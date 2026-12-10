@@ -281,6 +281,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 
 /* ---------- tracker ---------- */
 .sync{display:inline-flex;align-items:center;gap:var(--s2);font-size:var(--t-sm);color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 14px;margin:0 0 var(--s5)}
+.sync:empty{display:none}
 .sync::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .trk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s4);align-items:center;padding:var(--s4) var(--s5);margin-bottom:var(--s5)}
 .trk-games{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
@@ -671,7 +672,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
       <h1 id="h-tracker" tabindex="-1">Game day tracker</h1>
       <p>Log who was on the field each point, whether we started on O or D, the main call, and who scored. Counts carry across every game in the tournament and feed Insights.</p>
     </div>
-    <p class="sync" id="syncNote" role="status">Saved on this device only.</p>
+    <p class="sync" id="syncNote" role="status"></p>
     <div class="trk-top card">
       <div class="trk-games">
         <select id="gameSel" class="field-in" aria-label="Game"></select>
@@ -1814,10 +1815,10 @@ lsLoad();
 if(T.games.length)T.gameId=T.games[T.games.length-1].id;
 function initCaps(){
   var cl=window.claude;
-  if(!(cl&&typeof cl.use==="function")){syncNote("Saved on this device only.");return;}
+  if(!(cl&&typeof cl.use==="function")){syncNote("");return;}
   cl.use("downloads").then(function(d){if(d)DL=d;renderInsights();}).catch(function(){});
   cl.use("db").then(function(db){
-    if(!db){syncNote("Saved on this device only.");return;}
+    if(!db){syncNote("");return;}
     DB=db;T.games=[];T.gameId=null;renderAllData();
     syncNote("Loading shared game data…");
     var timer=setTimeout(function(){syncNote("Can’t reach the shared game data yet. It may be out of date until it connects.");},10000);
@@ -1830,7 +1831,7 @@ function initCaps(){
     },function(){clearTimeout(timer);syncNote("Shared game data isn’t available right now.");});
     db.doc("meta/roster").onSnapshot(function(sn){if(sn.exists){var n=(sn.data()||{}).names;if(Array.isArray(n)&&n.length){T.roster=n.map(String);renderAllData();}}},function(){});
     cl.use("user").then(function(u){if(!u)return;u.can("data.write").then(function(c){if(c===false){T.canWrite=false;syncNote("You can view the tracker but not edit it.");renderTracker();}}).catch(function(){});}).catch(function(){});
-  }).catch(function(){syncNote("Saved on this device only.");});
+  }).catch(function(){syncNote("");});
 }
 renderAllData();
 sheetInit();

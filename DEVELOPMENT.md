@@ -32,7 +32,8 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - `SITUATIONS`: the "Which play do we call?" cards. Tapping one calls `showView("plays")` then `go()`.
 - `LINES`, `MARINA`, `UP`, `WENYAN`: roster data from the last slides.
 - `drawField`, `renderOverlays`, `renderTokens`, `go(playIndex, boardIndex)`: the board renderer. Tokens are keyed and animated with CSS transforms between boards.
-- Full-field boards show a striped "Direction of attack" arrow (`#dir`) above the field, pointing right as on the slides; endzone close-ups (`zoom`) hide it and show "Attacking up the page ↑" (`#attack`) instead.
+- Full-field boards show a striped "Direction of attack" arrow (`#dir`) above the field, pointing right as on the slides; endzone close-ups (`zoom`) show it pointing up beside the field instead (`#dirUp`).
+- `lxClear(c)` builds the four LX clearing-rotation boards; the Middle and Sideline variants call it with `LX_MID` / `LX_SIDE` (disc, handler-side players, attacking point and defenders that differ).
 - **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t, note?, by?, goal?, assist?, hockey?}]}]`, plus `roster`. Builder state: `side`, `sel`, `call`, `note`, `goal: {s, a, h}`; `editing` is the index of the point open in the log editor (-1 when none).
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
 - `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
@@ -54,7 +55,7 @@ These are not stated outright in the slides and may need confirming with the coa
 - **"UP" sheet:** read as the D-line roster.
 - **Coach's take boxes:** suggestions added during the build, not from the deck.
 - **Amy calls:** Amy vs vert and Amy vs ho are logged as one call ("amy") in the tracker.
-- **LX clearing rotation** (from the team's newer slides, `source/For Suet.pptx`, not in the original deck; Middle tab): if 4 isn't open in the attacking point, the back line rotates through the centre. 6 cuts in, 5 slides to the back middle, 4 clears to the back right; then 5 cuts in, 6 clears back left, 7 slides to the middle; then 7 cuts in, 5 clears back right, 4 slides to the middle. The positions are from the slides; the yellow arrows are drawn between them.
+- **LX clearing rotation** (from the team's newer slides, `source/For Suet.pptx`, not in the original deck; the slides show Middle, and the Sideline tab uses the same rotation and spots at the user's request): if 4 isn't open in the attacking point, the back line rotates through the centre. 6 cuts in, 5 slides to the back middle, 4 clears to the back right; then 5 cuts in, 6 clears back left, 7 slides to the middle; then 7 cuts in, 5 clears back right, 4 slides to the middle. The positions are from the slides; the yellow arrows are drawn between them.
 
 ## Ideas not built yet
 

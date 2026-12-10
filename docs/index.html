@@ -150,14 +150,20 @@ nav.plays{position:sticky;top:calc(var(--appbar-h) + env(safe-area-inset-top,0px
 .side-tag.o{background:var(--o-soft);color:var(--o)}
 .side-tag.d{background:var(--d-soft);color:var(--d)}
 .board-title{color:var(--muted);font-size:var(--t-md);margin-top:var(--s1)}
-.attack{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:var(--t-sm);white-space:nowrap;padding-bottom:2px}
-.attack[hidden]{display:none}
 .dir{display:flex;align-items:center;gap:3px;height:30px;margin-bottom:var(--s2);color:var(--surface-3)}
 .dir[hidden]{display:none}
 .dir-s{flex:0 0 5px;height:20px;background:currentColor;border-radius:1px}
 .dir-s:nth-child(3){margin-right:2px}
 .dir-body{flex:1;height:20px;background:var(--surface-3);display:flex;align-items:center;justify-content:center;font-size:var(--t-xs);font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;color:var(--ink)}
 .dir-head{flex:0 0 18px;height:30px;fill:currentColor;margin-left:-3px}
+.field-row{display:flex;gap:var(--s2);align-items:stretch}
+.field-row .field-wrap{flex:1;min-width:0}
+.dir.up{flex-direction:column;height:auto;width:30px;margin:0}
+.dir.up .dir-s{flex:0 0 5px;width:20px;height:auto}
+.dir.up .dir-s:nth-child(3){margin:2px 0 0}
+.dir.up .dir-body{width:20px;height:auto}
+.dir.up .dir-body span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.dir.up .dir-head{flex:0 0 18px;width:30px;height:18px;margin:0 0 -3px}
 .field-wrap{background:var(--turf);border-radius:var(--r-lg);padding:8px;box-shadow:var(--e2)}
 svg.field{display:block;width:100%;height:auto;touch-action:manipulation}
 .tok{transition:transform .7s cubic-bezier(.4,.1,.2,1),opacity .45s}
@@ -418,7 +424,6 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
   nav.plays{flex-direction:column;gap:var(--s3)}
   .group{align-items:flex-start;flex-direction:column;gap:6px}
   .stage-head{align-items:flex-start}
-  .attack{display:none}
   .controls .step-dots{order:-1;flex:1 1 100%}
   .controls .ctl{flex:1 1 auto;padding:0 var(--s3)}
   .controls #auto{flex:1.3 1 auto}
@@ -525,15 +530,17 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
           <h2 id="playName"></h2>
           <div class="board-title" id="boardTitle"></div>
         </div>
-        <div class="attack" id="attack"></div>
       </div>
       <div class="variants" id="variantsRow" hidden>
         <span class="lbl" id="variantsLbl">Where’s the disc?</span>
         <div class="seg" id="variants" role="group" aria-labelledby="variantsLbl"></div>
       </div>
       <div class="dir" id="dir"><span class="dir-s"></span><span class="dir-s"></span><span class="dir-s"></span><span class="dir-body">Direction of attack</span><svg class="dir-head" viewBox="0 0 18 32" aria-hidden="true"><path d="M0 0L18 16L0 32z"/></svg></div>
-      <div class="field-wrap">
-        <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
+      <div class="field-row">
+        <div class="dir up" id="dirUp" hidden><svg class="dir-head" viewBox="0 0 32 18" aria-hidden="true"><path d="M0 18L16 0L32 18z"/></svg><span class="dir-body"><span>Direction of attack</span></span><span class="dir-s"></span><span class="dir-s"></span><span class="dir-s"></span></div>
+        <div class="field-wrap">
+          <svg class="field" id="field" role="img" aria-label="Play diagram"></svg>
+        </div>
       </div>
       <div class="controls">
         <button class="ctl" id="prev" type="button" aria-label="Previous step"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back</button>
@@ -726,6 +733,47 @@ var W=800;
 
 /* ---------- data ---------- */
 var tri=function(a,b,c,col){return {pts:[a,b,c],col:col};};
+/* LX clearing rotation (team's newer LX slides): if 4 isn't open in the attacking point,
+   the back middle cuts into the centre, the centre clears to a back corner and that corner
+   slides to the back middle. Shared by the Middle and Sideline tabs; c holds what differs. */
+var LX_DN="Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.";
+var LX_MID={S:[.522,.76],o2:[.86,.926],o3:[.176,.917],p4:[.758,.518],
+  front:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41]],d4:["p",.797,.569,.03,255],bm:["p",.564,.228,.03,332],
+  box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"}};
+var LX_SIDE={S:[.917,.762],o2:[.491,.943],o3:[.176,.917],p4:[.856,.578],
+  front:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41]],d4:["p",.896,.628,.03,255],bm:["p",.664,.307,.03,287],
+  box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},dn:"Same clearing rotation as the Middle tab (team’s newer LX slides), with the disc on the sideline. Yellow arrows show the moves to the next step."};
+function lxClear(c){
+  var L=[.136,.121],M=[.522,.126],R=[.898,.115],C=[.541,.488];
+  var toC={p:[M,[.535,.45]],derived:1},toM=function(p){return {p:[p,[p[0]<.5?.495:.55,.124]],derived:1,alt:1};};
+  var dc=["p",.587,.488,.03,255],dn=c.dn||LX_DN;
+  var d=function(x){return c.front.concat([["p",.895,.275,.03,327],x,["p",.251,.269,.03,287],c.bm]);};
+  var o=function(a,b,x,y,z){return {2:c.o2,3:c.o3,4:a,5:b,6:x,7:y};};
+  return [
+  {t:"Clear: 6 cuts in",S:c.S,o:o(c.p4,R,M,L),d:d(c.d4),box:c.box,
+   paths:[toC,toM(R),{p:[c.p4,[.89,.16]],derived:1,alt:1}],derivedNote:dn,
+   notes:["(4) is in the attacking point. If she isn’t open, the back line starts to rotate.","(6) cuts from the back middle into the centre.","(5) slides along the back to the back middle.","(4) clears out of the attacking point to the back right corner."],
+   roles:[{k:"6",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o6"]},
+          {k:"5",label:"Back middle",t:"Slide along the back to the middle.",ids:["o5"]},
+          {k:"4",label:"Clears",t:"Clear out of the attacking point to the back right.",ids:["o4"]}]},
+  {t:"Rotate: 5 cuts in",S:c.S,o:o(R,M,C,L),d:d(dc),
+   paths:[toC,{p:[C,[.16,.15]],derived:1,alt:1},toM(L)],derivedNote:dn,
+   notes:["(6) is in the centre. If she isn’t open, the triangle turns again.","(5), now in the back middle, cuts into the centre.","(6) clears to the back left corner.","(7) slides from the back left to the back middle."],
+   roles:[{k:"5",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o5"]},
+          {k:"6",label:"Clears",t:"Clear from the centre to the back left.",ids:["o6"]},
+          {k:"7",label:"Back middle",t:"Slide from the back left to the middle.",ids:["o7"]}]},
+  {t:"Rotate: 7 cuts in",S:c.S,o:o(R,C,L,M),d:d(dc),
+   paths:[toC,{p:[C,[.875,.15]],derived:1,alt:1},toM(R)],derivedNote:dn,
+   notes:["(5) is in the centre. If she isn’t open, keep turning.","(7), now in the back middle, cuts into the centre.","(5) clears to the back right corner.","(4) slides from the back right to the back middle."],
+   roles:[{k:"7",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o7"]},
+          {k:"5",label:"Clears",t:"Clear from the centre to the back right.",ids:["o5"]},
+          {k:"4",label:"Back middle",t:"Slide from the back right to the middle.",ids:["o4"]}]},
+  {t:"Keep rotating",S:c.S,o:o(M,R,L,C),d:d(dc),
+   notes:["(7) is in the centre; (6), (4) and (5) hold the back line.","Whoever is in the back middle cuts in next.","The player in the centre clears to a back corner (alternating sides), and the player from that corner slides into the back middle."],
+   roles:[{k:"7",label:"Centre",t:"In the centre now.",ids:["o7"]},
+          {k:"4",label:"Next in",t:"Back middle: you cut in next.",ids:["o4"]},
+          {k:"6·5",label:"Corners",t:"Hold the back corners until it’s your turn.",ids:["o6","o5"]}]}];
+}
 var PLAYS=[
 {id:"default",name:"Default",side:"O",sub:"Hex base offence",
  aim:["Move in triangles","Keep the flow in motion"],vs:["Structured defence"],
@@ -772,37 +820,7 @@ var PLAYS=[
    notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back of the field, ready to go into Default."],
    roles:[{k:"4",label:"Initiator",t:"First cut, across the front of Smiley into the attacking point.",ids:["o4"]},
           {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
-  {t:"Clear: 6 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.758,.518],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
-   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.797,.569,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
-   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.898,.115],[.55,.124]],derived:1,alt:1},{p:[[.758,.518],[.89,.16]],derived:1,alt:1}],
-   derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
-   notes:["(4) is in the attacking point. If she isn’t open, the back line starts to rotate.","(6) cuts from the back middle into the centre.","(5) slides along the back to the back middle.","(4) clears out of the attacking point to the back right corner."],
-   roles:[{k:"6",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o6"]},
-          {k:"5",label:"Back middle",t:"Slide along the back to the middle.",ids:["o5"]},
-          {k:"4",label:"Clears",t:"Clear out of the attacking point to the back right.",ids:["o4"]}]},
-  {t:"Rotate: 5 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.522,.126],6:[.541,.488],7:[.136,.121]},
-   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.587,.488,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.541,.488],[.16,.15]],derived:1,alt:1},{p:[[.136,.121],[.495,.125]],derived:1,alt:1}],
-   derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
-   notes:["(6) is in the centre. If she isn’t open, the triangle turns again.","(5), now in the back middle, cuts into the centre.","(6) clears to the back left corner.","(7) slides from the back left to the back middle."],
-   roles:[{k:"5",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o5"]},
-          {k:"6",label:"Clears",t:"Clear from the centre to the back left.",ids:["o6"]},
-          {k:"7",label:"Back middle",t:"Slide from the back left to the middle.",ids:["o7"]}]},
-  {t:"Rotate: 7 cuts in",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.898,.115],5:[.541,.488],6:[.136,.121],7:[.522,.126]},
-   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.587,.488,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   paths:[{p:[[.522,.126],[.535,.45]],derived:1},{p:[[.541,.488],[.875,.15]],derived:1,alt:1},{p:[[.898,.115],[.55,.124]],derived:1,alt:1}],
-   derivedNote:"Clearing rotation from the team’s newer LX slides, added after the original deck. Yellow arrows show the moves to the next step.",
-   notes:["(5) is in the centre. If she isn’t open, keep turning.","(7), now in the back middle, cuts into the centre.","(5) clears to the back right corner.","(4) slides from the back right to the back middle."],
-   roles:[{k:"7",label:"Cuts in",t:"Cut from the back middle into the centre.",ids:["o7"]},
-          {k:"5",label:"Clears",t:"Clear from the centre to the back right.",ids:["o5"]},
-          {k:"4",label:"Back middle",t:"Slide from the back right to the middle.",ids:["o4"]}]},
-  {t:"Keep rotating",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.522,.126],5:[.898,.115],6:[.136,.121],7:[.541,.488]},
-   d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.587,.488,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
-   notes:["(7) is in the centre; (6), (4) and (5) hold the back line.","Whoever is in the back middle cuts in next.","The player in the centre clears to a back corner (alternating sides), and the player from that corner slides into the back middle."],
-   roles:[{k:"7",label:"Centre",t:"In the centre now.",ids:["o7"]},
-          {k:"4",label:"Next in",t:"Back middle: you cut in next.",ids:["o4"]},
-          {k:"6·5",label:"Corners",t:"Hold the back corners until it’s your turn.",ids:["o6","o5"]}]},
+  ].concat(lxClear(LX_MID),[
   {t:"Keep them busy",S:[.522,.76],o:{2:[.86,.926],3:[.176,.917],4:[.157,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.509,.733,.025,315],["p",.815,.877,.028,126],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.218,.66,.03,255],["p",.251,.269,.03,287],["p",.564,.228,.03,332]],
    box:{x:.64,y:.40,w:.21,h:.33,l:"Attacking point"},
@@ -810,7 +828,7 @@ var PLAYS=[
    notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up or starts handler movement, clear out and return to the starting shape.","Keep moving like Default to create options while watching the handlers."],
    roles:[{k:"5·6·7",label:"Back line",t:"Occupy your defender; move like Default.",ids:["o5","o6","o7"]},
           {k:"S",label:"Handler",t:"If she squares up, cutters clear and reset the shape.",ids:["S"]}]}
- ]},
+ ])},
  {k:"sideline",label:"Sideline",boards:[
   {t:"First move",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
@@ -819,12 +837,13 @@ var PLAYS=[
    notes:["Cutter (4) sets up just outside the endzone and makes the first move.","4 tries to get the disc in front of the handler, inside or outside the endzone.","(5), (6) and (7) stand right at the back, ready to go into Default."],
    roles:[{k:"4",label:"Initiator",t:"First cut toward the sideline attacking point.",ids:["o4"]},
           {k:"5·6·7",label:"Back line",t:"Stand at the back, ready to Default.",ids:["o5","o6","o7"]}]},
+  ].concat(lxClear(LX_SIDE),[
   {t:"Reset or re-centre",S:[.917,.762],o:{2:[.491,.943],3:[.176,.917],4:[.552,.664],5:[.898,.115],6:[.522,.126],7:[.136,.121]},
    d:[["r",.875,.733,.025,315],["p",.558,.862,.028,45],["p",.279,.811,.03,41],["p",.895,.275,.03,327],["p",.613,.66,.03,255],["p",.251,.269,.03,287],["p",.664,.307,.03,287]],
    box:{x:.77,y:.31,w:.21,h:.40,l:"Attacking point"},
    paths:[{p:[[.552,.664],[.63,.61],[.695,.70],[.856,.578]]}],
-   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX from the Middle tab.","If 4 isn’t open, use the same clear: 6 cuts into the centre and the back line rotates (see “Clear: 6 cuts in” in the Middle tab)."]}
- ]}
+   notes:["(5), (6) and (7) keep their defenders occupied.","If the handler squares up, clear and return to the starting shape.","If the disc gets centred, re-adjust the stack and run LX from the Middle tab."]}
+ ])}
  ]},
 {id:"sarah",name:"Sarah",side:"O",sub:"Transition play",
  aim:["Create space for the iso"],vs:["Opponents lagging behind"],
@@ -1194,7 +1213,7 @@ function go(pi,bi){
   document.getElementById("playName").textContent=p.name;
   var tag=document.getElementById("sideTag");tag.className="side-tag "+p.side.toLowerCase();tag.textContent=(p.side==="O"?"Offence":"Defence")+": "+p.sub;
   document.getElementById("boardTitle").textContent="Step "+(bi+1)+" of "+p.boards.length+": "+b.t;
-  var at=document.getElementById("attack");at.textContent=z?"Attacking up the page ↑":"";at.hidden=!z;
+  document.getElementById("dirUp").hidden=!z;
   document.getElementById("dir").hidden=z;
   svg.setAttribute("aria-label",p.name+(p.variants?", disc: "+p.variants[p.vi].label:"")+", "+b.t);
   renderVariants(p);

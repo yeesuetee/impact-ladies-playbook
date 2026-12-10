@@ -14,7 +14,10 @@
  *  4. In the playbook: Tracker → Team sheet → paste the link → Connect.
  *  5. Tap "Copy setup link for teammates" and send it to whoever tracks next.
  *
- * Anyone with the link can write to this sheet, so share it only with the team.
+ * Coach view: Project Settings (gear icon) → Script properties → Add property
+ *   COACH_PIN = the coach's PIN. The playbook checks it here, so it never sits in the page.
+ *
+ * Anyone with the link can read and write this sheet's points, so share it only with the team.
  * If you change this script later, use Deploy → Manage deployments → Edit → New version,
  * so the link stays the same.
  */
@@ -72,7 +75,27 @@ function reply(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Opening the link in a browser shows this, so you can check the deployment works.
-function doGet() {
+// GET requests:
+//   ?action=games       every game's rows, so every phone's Insights show the whole team.
+//   ?action=coach&pin=  checks the coach PIN (Project Settings → Script properties → COACH_PIN).
+//   (no action)         opening the link in a browser shows a "ready" message.
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.action === 'games') {
+    var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    var rows = [];
+    if (sh && sh.getLastRow() > 1) {
+      rows = sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues().map(function (r) {
+        return r.map(function (v) { return v instanceof Date ? v.toISOString() : v; });
+      });
+    }
+    return reply({ ok: true, rows: rows });
+  }
+  if (p.action === 'coach') {
+    var pin = PropertiesService.getScriptProperties().getProperty('COACH_PIN');
+    var ok = !!pin && String(p.pin || '') === pin;
+    if (!ok) Utilities.sleep(1500); // slows down guessing
+    return reply({ ok: true, coach: ok });
+  }
   return reply({ ok: true, message: 'Impact Ladies team sheet is ready.' });
 }

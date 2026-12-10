@@ -35,8 +35,9 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - Full-field boards show a striped "Direction of attack" arrow (`#dir`) above the field, pointing right as on the slides; endzone close-ups (`zoom`) show it pointing up beside the field instead (`#dirUp`).
 - `drawZones(z, hh)` draws zones 1–3 on every board: faint dashed lines and small labels. Facing the direction of attack, zone 1 is on the left and zone 3 on the right, so on full-field boards they run top to bottom (labels in the right endzone), and on endzone close-ups left to right (labels along the top edge).
 - `lxClear(c)` builds the four LX clearing-rotation boards; the Middle and Sideline variants call it with `LX_MID` / `LX_SIDE` (disc, handler-side players, attacking point and defenders that differ).
-- **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, result, t, note?, by?, goal?, assist?, hockey?}]}]`, plus `roster`. Builder state: `side`, `sel`, `call`, `note`, `goal: {s, a, h}`; `editing` is the index of the point open in the log editor (-1 when none).
+- **Tracker state `T`:** `games: [{id, opp, createdAt, points: [{side, line[], call, calls?, result, t, note?, by?, goal?, assist?, hockey?}]}]`, plus `roster`. Builder state: `side`, `sel`, `calls[]`, `note`, `goal: {s, a, h}`; `editing` is the index of the point open in the log editor (-1 when none).
   - In claude.ai, each game is one doc in the `games` collection, and the roster is in `meta/roster`.
+  - **Several calls per point:** the builder and the log editor use tap-to-select call chips (`callChips`), kept in tap order. `call` is always the first call, so older points and older copies of the app still read; `calls` holds them all when there are 2+. Always read calls through `pcalls(p)`, and write with `setCalls(p, list)`. The CSV/sheet "Call" column joins them with " + " (`callsName`). In every call stat a point counts once for each of its calls, so call totals can add up to more than the points.
 - `PEOPLE` (every job per name) and `renderRoster()`: the Team tables, player lookup and "Your jobs" card.
 - Each point can carry a `note` (typed in the builder before logging, or added/edited later from the log or the "Add a note" button in `#trkStatus`) and `by` (the Display panel name of whoever logged it).
 - **Edit point** on any logged point opens `pointEditor(g, i)`: side, result, line, call, scorers and note, or delete that point. Saving goes through `persistGame`, so the team sheet is rewritten for that game.
@@ -47,7 +48,12 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 - **Pinned diagram on phones** (≤900px wide and ≥560px tall): `#fieldBlock` (direction arrow + field) is `position: sticky` under the app bar so the notes scroll beneath it. `.stage` is `display: contents` there so the sticky block spans the notes too. An IntersectionObserver on `#pinSentinel` adds `.pinned`, which shows a compact step bar (`#pinPrev`, `#pinTitle`, `#pinNext`). The field is capped at 42vh.
 - The field supports swipe left/right on touch to change step; step dots mark done steps and use `aria-current="step"`.
 - A print stylesheet hides the app chrome so a play, the lines or Insights can be printed.
-- `stats()` and `renderInsights()`: all insight maths. The "over/under-played" flag threshold is ±25% of the team average.
+- **Insights** has two views (`T.insView`, stored in `impact-ladies-insview`), a scope (One game with a game picker `#insGameSel`, or Whole tournament) and sortable tables (`makeSortable` runs on every `#insBody table`; `sortKey` reads "3 of 5", "2/5", "61% / 38%", "+4"):
+  - **Team** (`renderTeamInsights`), for everyone: headline numbers, Good moments (positives only), "Your game" for the Display name, score flow or games table, calls with a plain-words label, Scoring (`scoringTable`, with a Total column) and Connections. No rankings or comparisons between players.
+  - **Coach** (`renderCoachInsights` + `renderCoachMore`), behind the coach PIN: KPIs, takeaways, points-played bars with ▲/▼ flags (±25% of the team average), player detail (+/−, scored with her on / off, longest run), Scoring, calls split by O/D, score flow per game, opponents, momentum, early vs late, by day, playing time by game, preset lines (6 of 7 players from a `PRESETS` line), calls by opponent / by player / not used, connections, pairs (4+ points together) and filterable point notes. The CSV download is coach-only.
+  - **Coach PIN:** `coachCheck` asks the team sheet's Apps Script (`?action=coach&pin=`), which compares it with the script property `COACH_PIN`. It is never in the page or the repo. Unlocked per browser tab (`sessionStorage`). Without the team sheet the coach view can't be opened.
+  - **Whole team's games:** `sheetLoad` fetches `?action=games` from the team sheet (on load and when Insights opens, at most once a minute, plus a Refresh link) and `rowsToGames` turns the rows back into games, cached in `impact-ladies-sheet-cache`. `insGames()` merges them with this phone's games (local copies win; games waiting to be deleted are dropped). In claude.ai the shared `db` already has everyone's games. `#insData` says where the numbers come from. `window.__SHEET_MOCK` is a test hook for previews without a real sheet.
+  - `stats()` is shared by both views.
 
 ## Assumptions from the original deck
 
@@ -61,7 +67,7 @@ These are not stated outright in the slides and may need confirming with the coa
 
 ## Ideas not built yet
 
-- **Shared tracker on GitHub Pages:** the team sheet sends points out, but each device still only sees its own games in the app. Reading the sheet back (or Supabase/Firebase) would make it two-way.
+- **Shared tracker on GitHub Pages:** Insights now reads every phone's games from the team sheet, but the Tracker tab still only lists this phone's games, and two phones logging the same game overwrite each other on the sheet.
 - **Izzy (zone O) extras:**
   - Tap-to-swing passing with the zone shifting.
   - Shaded pockets.

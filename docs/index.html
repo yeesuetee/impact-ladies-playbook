@@ -1474,7 +1474,10 @@ var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],calls:
 var FALLBACK_DL={save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/csv"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);res();}catch(e){rej(e);}});}};
 var DB=null,DL=FALLBACK_DL,chains={};
 
-function lsLoad(){try{var raw=localStorage.getItem(LSK);if(raw){var o=JSON.parse(raw);if(Array.isArray(o.games))T.games=o.games;if(Array.isArray(o.roster)&&o.roster.length)T.roster=o.roster;}}catch(e){}}
+/* Rule: goal, assist and hockey assist only exist on points we scored. Anything else (picked by
+   mistake, typed into the sheet, or from an older copy of the app) is dropped when games load. */
+function cleanGames(games){games.forEach(function(g){(g.points||[]).forEach(function(p){if(p.result!=="us"){delete p.goal;delete p.assist;delete p.hockey;}});});return games;}
+function lsLoad(){try{var raw=localStorage.getItem(LSK);if(raw){var o=JSON.parse(raw);if(Array.isArray(o.games))T.games=cleanGames(o.games);if(Array.isArray(o.roster)&&o.roster.length)T.roster=o.roster;}}catch(e){}}
 function lsSave(){if(DB)return;try{localStorage.setItem(LSK,JSON.stringify({games:T.games,roster:T.roster}));}catch(e){}}
 function syncNote(t){document.getElementById("syncNote").textContent=t;}
 function findGame(id){for(var i=0;i<T.games.length;i++)if(T.games[i].id===id)return T.games[i];return null;}
@@ -2042,7 +2045,7 @@ function renderCoachLock(body){
    db already holds everyone's games. */
 var SHEET_CACHE="impact-ladies-sheet-cache";
 T.sheetGames=null;T.sheetAt=0;T.sheetState="";T.insGame="";
-(function(){try{var c=JSON.parse(localStorage.getItem(SHEET_CACHE)||"null");if(c&&Array.isArray(c.games)){T.sheetGames=c.games;T.sheetAt=c.t||0;}}catch(e){}})();
+(function(){try{var c=JSON.parse(localStorage.getItem(SHEET_CACHE)||"null");if(c&&Array.isArray(c.games)){T.sheetGames=cleanGames(c.games);T.sheetAt=c.t||0;}}catch(e){}})();
 function sheetGet(params){
   if(window.__SHEET_MOCK)return window.__SHEET_MOCK(params);
   if(!SHEET_URL||typeof fetch!=="function")return Promise.reject(new Error("no sheet"));
@@ -2060,7 +2063,7 @@ function rowsToGames(rows){
     if(r[9])p.note=String(r[9]);if(r[11])p.by=String(r[11]);if(r[12])p.goal=String(r[12]);if(r[13])p.assist=String(r[13]);if(r[14])p.hockey=String(r[14]);
     g.points.push(p);});
   order.forEach(function(g){g.points.sort(function(a,b){return a.n-b.n;});g.points.forEach(function(p){delete p.n;});});
-  return order;
+  return cleanGames(order);
 }
 var sheetLoading=false;
 function sheetLoad(force){
@@ -2227,7 +2230,7 @@ function initCaps(){
     var timer=setTimeout(function(){syncNote("Can’t reach the shared game data yet. It may be out of date until it connects.");},10000);
     db.collection("games").onSnapshot(function(snap){
       T.games=snap.docs.map(function(d){var o=JSON.parse(JSON.stringify(d.data()||{}));o.id=d.id;o.points=Array.isArray(o.points)?o.points:[];o.opp=String(o.opp||"Opponent");return o;});
-      T.games.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+      cleanGames(T.games);T.games.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
       if(!snap.metadata.fromCache){clearTimeout(timer);if(T.canWrite)syncNote("Shared with everyone who can open this page. Updates live.");}
       if(!T.gameId||!findGame(T.gameId))T.gameId=T.games.length?T.games[T.games.length-1].id:null;
       renderAllData();

@@ -1,0 +1,53 @@
+# Publishes a PIN-locked copy of docs/ to GitHub Pages.
+#
+# Setup (once):
+#   1. Settings → Secrets and variables → Actions → New repository secret
+#        Name: PLAYBOOK_PIN   Value: the team PIN (6+ digits recommended)
+#   2. Settings → Pages → Build and deployment → Source: "GitHub Actions"
+#      (instead of "Deploy from a branch", which would publish docs/ unlocked).
+# To change the PIN: update the secret, then Actions → this workflow → Run workflow.
+name: Deploy PIN-locked site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "cryptography>=43,<46"
+      - name: Encrypt the playbook with the team PIN
+        env:
+          PLAYBOOK_PIN: ${{ secrets.PLAYBOOK_PIN }}
+        run: python tools/build_locked.py docs _site
+      - name: Check the plain playbook is not in the output
+        run: |
+          ! grep -rqF -- "renderTracker" _site || { echo "Unencrypted playbook found in output"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

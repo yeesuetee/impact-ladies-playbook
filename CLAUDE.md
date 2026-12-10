@@ -10,7 +10,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
 
 - **One file, no build step.** Everything (HTML, CSS, JS) lives in `docs/index.html`. Keep it that way unless asked otherwise.
 - **Vanilla JS (ES5 style), no framework, no dependencies.** The only external request is Google Fonts (Bricolage Grotesque, Atkinson Hyperlegible).
-- **GitHub Pages serves `docs/`.** Don't put anything private in that folder.
+- **GitHub Pages is deployed by `.github/workflows/deploy-locked.yml`, not from the `docs/` branch folder.** `tools/build_locked.py` encrypts `docs/index.html` with the `PLAYBOOK_PIN` secret (PBKDF2-SHA256 600k with a fixed salt, so "keep me signed in" survives redeploys; AES-256-GCM with a random IV) into `tools/login.html`, written to `_site/`. The login page stores the derived key in `impact-ladies-key`, then `document.write`s the playbook and sets `window.__PIN_LOCKED`, which shows **Sign out on this device** in the Display panel. `docs/index.html` itself stays unencrypted and must keep working on its own (claude.ai artifact, local preview). The repo is public on the free plan, so `docs/` is still readable on GitHub: don't put anything private there.
 - **Must keep working in both environments:**
   - Inside a claude.ai artifact, `window.claude.use("db" | "downloads" | "user")` is available and the tracker uses the shared `db`.
   - Everywhere else, `window.claude` is undefined, so the tracker falls back to `localStorage` (key `impact-ladies-tracker-v1`) and CSV export falls back to a Blob download (`FALLBACK_DL`).

@@ -17,7 +17,9 @@ docs/          The site. One self-contained page, no build step.
   index.html
   .nojekyll
 source/        The original PowerPoint deck the boards were drawn from.
-tools/        Script that pulls player positions out of the deck.
+tools/        extract_boards.py (player positions from the deck), team-sheet.gs (Google
+              Sheet sync), build_locked.py + login.html (the PIN-locked build).
+.github/      deploy-locked.yml publishes the PIN-locked site to Pages.
 CLAUDE.md      Context for picking this up again with Claude.
 ```
 
@@ -30,17 +32,38 @@ python3 -m http.server 8000 --directory docs
 # then open http://localhost:8000
 ```
 
-## Publish with GitHub Pages
+## Publish with GitHub Pages, behind a team PIN
+
+GitHub Pages only serves static files, so there is no server to check a PIN. Instead, the
+**Deploy PIN-locked site** workflow reads the PIN from a GitHub Actions secret and encrypts
+the page with it (PBKDF2 → AES-256-GCM). The published site is a PIN page holding only the
+encrypted playbook; the browser decrypts it when the right PIN is typed. The PIN is never in
+the published files. All of this works on GitHub's free plan.
 
 1. Push this repo to GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, choose **Deploy from a branch**, branch `main`, folder `/docs`.
-4. The site appears at `https://<your-username>.github.io/<repo-name>/`.
+2. **Settings → Secrets and variables → Actions → New repository secret**: name `PLAYBOOK_PIN`, value the team PIN.
+3. **Settings → Pages → Build and deployment → Source: GitHub Actions**. Don't use "Deploy from a branch": that publishes `docs/` without the PIN.
+4. Push to `main` (or **Actions → Deploy PIN-locked site → Run workflow**). The site appears at `https://<your-username>.github.io/<repo-name>/`.
+
+Teammates enter the PIN once per device ("Keep me signed in" stores the derived key, never the PIN). **Display → Sign out on this device** asks for it again. To change the PIN, update the secret and re-run the workflow; everyone is then asked for the new one.
+
+To try the locked build locally (needs `pip install cryptography`, and `localhost` or https, because browsers only allow the decryption there):
+
+```bash
+PLAYBOOK_PIN=246810 python3 tools/build_locked.py docs _site
+python3 -m http.server 8001 --directory _site   # open http://localhost:8001
+```
+
+What the PIN does and doesn't protect:
+
+- **The repo itself is still readable on a free plan.** Pages on the free plan needs a public repo, and `docs/index.html` in the repo is the unlocked playbook. The PIN keeps casual visitors to the site out; it doesn't hide the source from someone who finds the repo.
+- **Use 6 or more digits, or a word passphrase.** The encrypted page can be downloaded and guessed at offline. 600,000 PBKDF2 rounds make each guess slow, but a 4-digit PIN only has 10,000 options.
+- The tracker's saved games, the Display settings and the team sheet link are unaffected: same site, same device storage.
 
 Things to know before you publish:
 
 - **Private repos:** GitHub Pages from a private repository needs a paid plan (Pro, Team or Enterprise). On a free plan the repo has to be public.
-- **The site is public:** a Pages site can be opened by anyone with the link, even when the repo is private (only Enterprise Cloud can restrict Pages access). The page includes player names and line-ups.
+- **The site is public without the PIN lock:** a Pages site can be opened by anyone with the link (only Enterprise Cloud can restrict Pages access). The page includes player names and line-ups, which is why the workflow above locks it.
 - **The deck stays out of the site:** Pages only serves `docs/`, so `source/` (the PowerPoint) is not published.
 
 ## Where tracker data is saved

@@ -1985,10 +1985,10 @@ function challengeCard(games,F,one){
   else{var hit=F.filter(function(x){return x.f.breaks>=GOALS.breaks;}).length;progRow(ul,"Break target",hit,F.length,hit+" of "+F.length+" games",GOALS.breaks+" or more breaks in a game.");
     var o=0,hd=0;F.forEach(function(x){o+=x.f.o;hd+=x.f.holds;});if(o)progRow(ul,"Hold on O",Math.round(100*hd/o),GOALS.hold,pct(hd,o)+" · aim "+GOALS.hold+"%","Across every game.");}
   c.appendChild(ul);return c;}
-function bingoCard(all){
+function bingoCard(all,one){var when=one?"this game":"this tournament";
   var c=card("","Call bingo"),n={};all.forEach(function(g){g.points.forEach(function(p){pcalls(p).forEach(function(k){n[k]=(n[k]||0)+1;});});});
   var used=BINGO.filter(function(k){return n[k[0]];}).length;
-  c.appendChild(h("p","hint",used===BINGO.length?"Bingo! Every call used this tournament 🎉":used+" of "+BINGO.length+" calls used this tournament. Can we use them all?"));
+  c.appendChild(h("p","hint",used===BINGO.length?"Bingo! Every call used "+when+" 🎉":used+" of "+BINGO.length+" calls used "+when+". Can we use them all?"));
   var ul=h("ul","bingo");BINGO.forEach(function(k){var hit=n[k[0]];var li=h("li",hit?"hit":"");li.appendChild(document.createTextNode((hit?"✓ ":"")+k[1]));li.appendChild(h("small",null,hit?"called "+hit+"×":"not yet"));ul.appendChild(li);});
   c.appendChild(ul);return c;}
 /* A short team-level shout-out after logging a point we scored. */
@@ -2086,7 +2086,7 @@ function renderCoachMore(body,games){
   var F=games.filter(function(g){return g.points.length;}).map(function(g){return {g:g,f:gameFlow(g)};}),allG=insGames(),one=T.scope==="game"&&F.length===1;
   if(F.length){cards.appendChild(recapCard(F.map(function(x){return x.g;}),F,one,allG));
     cards.appendChild(challengeCard(F.map(function(x){return x.g;}),F,one));
-    cards.appendChild(bingoCard(allG));
+    cards.appendChild(bingoCard(F.map(function(x){return x.g;}),one));
     cards.appendChild(milestoneCard(allG,one?F[0].g.id:""));}
   var all=[];games.forEach(function(g){g.points.forEach(function(p,i){all.push({p:p,g:g,i:i});});});
   var RATE_HEAD=["","Points","O held","D broken","We scored"];

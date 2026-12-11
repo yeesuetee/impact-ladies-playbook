@@ -54,6 +54,7 @@ A single-page interactive playbook for the Impact Ladies ultimate frisbee team, 
   - **Coach PIN:** `build_locked.py` fills `var COACH_HASH=""` with the SHA-256 of the `COACH_PIN` secret, inside the encrypted page; `coachCheck` hashes what's typed and compares. Unlocked per browser tab (`sessionStorage`). No secret (and locally) means the coach view is open. Deliberately light: it keeps the view tidy, not the data secret (everyone can see the whole team's games).
   - **Whole team's games:** `sheetLoad` fetches `?action=games` from the team sheet (on load and when Insights opens, at most once a minute, plus a Refresh link) and `rowsToGames` turns the rows back into games, cached in `impact-ladies-sheet-cache`. `insGames()` merges them with this phone's games (local copies win; games waiting to be deleted are dropped). In claude.ai the shared `db` already has everyone's games. `#insData` says where the numbers come from. `window.__SHEET_MOCK` is a test hook for previews without a real sheet.
   - `stats()` is shared by both views.
+- **Tracker game list from every phone:** `trkGames()` lists this phone's games plus team sheet games from other phones (`T.sheetGames`). Picking one calls `adoptGame()`, which copies it into `T.games` so points can be logged to it. After each sheet load, `refreshFromSheet()` replaces a local game with the sheet copy when the sheet has the same points plus more (another phone carried on) and this phone has nothing waiting to send for it. `sheetLoad` also runs when the Tracker tab opens. Deleting a game drops it from the sheet cache too.
 
 ## Assumptions from the original deck
 
@@ -67,7 +68,7 @@ These are not stated outright in the slides and may need confirming with the coa
 
 ## Ideas not built yet
 
-- **Shared tracker on GitHub Pages:** Insights now reads every phone's games from the team sheet, but the Tracker tab still only lists this phone's games, and two phones logging the same game overwrite each other on the sheet.
+- **Shared tracker on GitHub Pages:** two phones logging the same game at the same time overwrite each other on the sheet (the last sender wins).
 - **Izzy (zone O) extras:**
   - Tap-to-swing passing with the zone shifting.
   - Shaded pockets.

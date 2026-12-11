@@ -1494,14 +1494,18 @@ function persistGame(g){
   if(DB){var body=JSON.parse(JSON.stringify(g));delete body.id;queue(g.id,function(){return DB.collection("games").doc(g.id).set(body);});}
   else lsSave();
 }
-function persistDelete(id){sheetSend({id:id,deleted:true});if(DB)queue(id,function(){return DB.collection("games").doc(id).delete();});else lsSave();}
+function persistDelete(id){
+  if(T.sheetGames){T.sheetGames=T.sheetGames.filter(function(g){return g.id!==id;});try{localStorage.setItem(SHEET_CACHE,JSON.stringify({t:T.sheetAt,games:T.sheetGames}));}catch(e){}}
+  sheetSend({id:id,deleted:true});if(DB)queue(id,function(){return DB.collection("games").doc(id).delete();});else lsSave();}
 function persistRoster(){if(DB)queue("roster",function(){return DB.doc("meta/roster").set({names:T.roster.slice()});});else lsSave();}
 
 /* tracker rendering */
 function renderTracker(){
   var sel=document.getElementById("gameSel");sel.innerHTML="";
-  if(!T.games.length){var o0=h("option",null,"No games yet");o0.value="";sel.appendChild(o0);}
-  T.games.forEach(function(g,i){var o=h("option",null,"Game "+(i+1)+": vs "+g.opp);o.value=g.id;if(g.id===T.gameId)o.selected=true;sel.appendChild(o);});
+  /* This phone's games plus the ones other phones sent to the team sheet. */
+  var list=trkGames();
+  if(!list.length||!curGame()){var o0=h("option",null,list.length?"Choose a game":"No games yet");o0.value="";sel.appendChild(o0);}
+  list.forEach(function(g,i){var o=h("option",null,"Game "+(i+1)+": vs "+g.opp+(findGame(g.id)?"":" · "+fmtDate(g.createdAt)));o.value=g.id;if(g.id===T.gameId)o.selected=true;sel.appendChild(o);});
   var g=curGame();
   var sc=document.getElementById("score");sc.innerHTML="";
   if(g){var us=0,them=0;g.points.forEach(function(p){if(p.result==="us")us++;else them++;});
@@ -1660,7 +1664,7 @@ document.getElementById("noteIn").addEventListener("input",function(){T.note=thi
 function fillWho(se,names,val,blank){se.innerHTML="";var o=h("option",null,blank);o.value="";se.appendChild(o);
   names.forEach(function(n){var x=h("option",null,n);x.value=n;se.appendChild(x);});se.value=names.indexOf(val)>=0?val:"";}
 function scoreLine(p){if(p.result!=="us")return "";var a=[];if(p.goal)a.push("Goal: "+p.goal);if(p.assist)a.push("Assist: "+p.assist);if(p.hockey)a.push("Hockey assist: "+p.hockey);return a.join(" · ");}
-document.getElementById("gameSel").addEventListener("change",function(){T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.editing=-1;trkStatus("");renderAllData();});
+document.getElementById("gameSel").addEventListener("change",function(){if(this.value)adoptGame(this.value);T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.editing=-1;trkStatus("");renderAllData();});
 function addGame(){
   if(!T.canWrite)return;
   var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
@@ -2074,7 +2078,7 @@ function sheetLoad(force){
     if(!r||!Array.isArray(r.rows)){T.sheetState="old";insDataNote();return;}
     T.sheetGames=rowsToGames(r.rows);T.sheetAt=Date.now();T.sheetState="ok";
     try{localStorage.setItem(SHEET_CACHE,JSON.stringify({t:T.sheetAt,games:T.sheetGames}));}catch(e){}
-    renderInsights();
+    refreshFromSheet();renderAllData();
   }).catch(function(){sheetLoading=false;T.sheetState="err";insDataNote();});
 }
 function insGames(){
@@ -2083,6 +2087,31 @@ function insGames(){
   T.sheetGames.forEach(function(g){if(sheetPending[g.id]&&sheetPending[g.id].deleted)return;map[g.id]=g;order.push(g.id);});
   T.games.forEach(function(g){if(!map[g.id])order.push(g.id);map[g.id]=g;});
   return order.map(function(id){return map[id];}).sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+}
+/* Games for the Tracker's game list: this phone's own, plus team sheet games from other phones. */
+function trkGames(){
+  if(DB||!T.sheetGames)return T.games.slice();
+  var have={};T.games.forEach(function(g){have[g.id]=1;});
+  return T.games.concat(T.sheetGames.filter(function(g){return !have[g.id]&&!(sheetPending[g.id]&&sheetPending[g.id].deleted);}))
+    .sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});
+}
+/* Picking another phone's game copies it onto this phone so points can be logged to it. */
+function adoptGame(id){
+  if(findGame(id)||!T.sheetGames)return;
+  var src=null;T.sheetGames.forEach(function(g){if(g.id===id)src=g;});if(!src)return;
+  T.games.push(JSON.parse(JSON.stringify(src)));
+  T.games.sort(function(a,b){return (a.createdAt||0)-(b.createdAt||0);});lsSave();
+}
+/* When another phone has carried on a game this phone also has (the sheet copy has the same
+   points plus more), take the sheet copy so logging here doesn't overwrite those points. */
+function samePoint(a,b){return a.side===b.side&&a.result===b.result&&a.line.slice().sort().join("|")===b.line.slice().sort().join("|");}
+function refreshFromSheet(){
+  if(DB||!T.sheetGames)return false;var changed=false;
+  T.sheetGames.forEach(function(sg){var g=findGame(sg.id);if(!g||sheetPending[g.id])return;
+    if(sg.points.length<=g.points.length)return;
+    for(var i=0;i<g.points.length;i++)if(!samePoint(g.points[i],sg.points[i]))return;
+    g.points=JSON.parse(JSON.stringify(sg.points));changed=true;});
+  if(changed)lsSave();return changed;
 }
 function insScope(){
   var all=insGames();if(T.scope!=="game")return all;
@@ -2254,7 +2283,7 @@ function showView(name,opts){
   var changed=name!==curView;
   if(changed&&curView==="plays")stopAuto();
   curView=name;
-  if(name==="insights")sheetLoad(false);
+  if(name==="insights"||name==="tracker")sheetLoad(false);
   Array.prototype.forEach.call(document.querySelectorAll("section.view"),function(v){
     var on=v.getAttribute("data-view")===name;v.hidden=!on;
     v.classList.remove("enter");if(on&&changed&&!opts.initial){void v.offsetWidth;v.classList.add("enter");}

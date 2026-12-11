@@ -1548,7 +1548,7 @@ function renderTracker(){
     b.addEventListener("click",function(){var i=T.sel.indexOf(n);if(i>=0)T.sel.splice(i,1);else T.sel.push(n);renderTracker();});
     pc.appendChild(b);});
   var c=document.getElementById("selCount");
-  c.textContent=T.sel.length+" of 7 on the line"+(T.sel.length>7?": that’s too many":"");
+  c.textContent=lineCount(T.sel.length);
   c.className="selc"+(T.sel.length===7?" ok":"");
   callChips(document.getElementById("callChips"),T.calls);
   var ni=document.getElementById("noteIn");if(ni.value!==T.note)ni.value=T.note;ni.disabled=!T.canWrite;
@@ -1557,7 +1557,7 @@ function renderTracker(){
     if(T.goal[k[0]]&&onLine.indexOf(T.goal[k[0]])<0)T.goal[k[0]]="";
     fillWho(document.getElementById(k[1]),onLine,T.goal[k[0]],!onLine.length?"Pick the line first":"—");
     document.getElementById(k[1]).disabled=!T.canWrite||!onLine.length;});
-  var can=!!g&&T.canWrite&&T.sel.length>0&&T.sel.length<=7;
+  var can=!!g&&T.canWrite&&T.sel.length===7;
   Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
   ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
   /* log */
@@ -1626,8 +1626,8 @@ function pointEditor(g,pi){
   var del=h("button","linkbtn danger","Delete this point");del.type="button";
   act.appendChild(sv);act.appendChild(cn);act.appendChild(del);fm.appendChild(act);
   function update(){
-    cnt.textContent=D.line.length+" of 7 on the line"+(D.line.length>7?": that’s too many":"");
-    sv.disabled=!D.line.length||D.line.length>7;
+    cnt.textContent=lineCount(D.line.length,true);
+    sv.disabled=D.line.length!==7;
     box.hidden=D.result!=="us";
     var ln=D.line.slice().sort(function(a,b){return a.localeCompare(b);});
     Object.keys(scs).forEach(function(k){if(D[k]&&ln.indexOf(D[k])<0)D[k]="";fillWho(scs[k],ln,D[k],"—");});
@@ -1649,8 +1649,11 @@ function pointEditor(g,pi){
   setTimeout(function(){var f=fm.querySelector("button");if(f)f.focus();},0);
   return fm;
 }
+/* A point needs exactly 7 players on the line before it can be logged or saved. */
+function lineCount(n,edit){var act=edit?"save":"log the point";
+  return n+" of 7 on the line"+(n<7?". Pick "+(7-n)+" more to "+act+".":n>7?": that’s too many. Take "+(n-7)+" off to "+act+".":"");}
 function logPoint(r){
-  var g=curGame();if(!g||!T.canWrite||!T.sel.length||T.sel.length>7)return;
+  var g=curGame();if(!g||!T.canWrite||T.sel.length!==7)return;
   var pt={side:T.side,line:T.sel.slice(),result:r,t:Date.now()};setCalls(pt,T.calls);
   var nt=T.note.trim();if(nt)pt.note=nt;if(ME)pt.by=ME;
   if(r==="us"){if(T.goal.s)pt.goal=T.goal.s;if(T.goal.a)pt.assist=T.goal.a;if(T.goal.h)pt.hockey=T.goal.h;}

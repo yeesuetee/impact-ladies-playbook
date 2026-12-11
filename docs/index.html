@@ -2231,6 +2231,11 @@ document.getElementById("sheetShare").addEventListener("click",function(){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,function(){window.prompt("Copy this setup link:",link);});
   else window.prompt("Copy this setup link:",link);});
 window.addEventListener("online",function(){sheetErr=false;sheetFlush();});
+/* The first try after reconnecting can fail (weak signal, Wi-Fi not ready yet), so keep trying
+   every 30 seconds while anything is waiting, and whenever the page comes back into view. */
+setInterval(function(){if(sheetErr&&Object.keys(sheetPending).length&&navigator.onLine!==false)sheetFlush();},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&Object.keys(sheetPending).length)sheetFlush();});
+window.addEventListener("pageshow",function(){if(Object.keys(sheetPending).length)sheetFlush();});
 /* Runs after the saved games are loaded, so connecting can queue them. */
 function sheetInit(){
   var m=/[?&]sheet=([^&#]+)/.exec(location.search);

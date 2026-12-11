@@ -386,6 +386,26 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .shout li span{color:var(--muted);font-size:var(--t-sm);text-align:right}
 .tag{display:inline-block;font-size:var(--t-xs);font-weight:700;padding:2px 10px;border-radius:var(--r-pill);background:var(--surface-2);border:1px solid var(--line);white-space:nowrap}
 .tag.good{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+/* Fun facts: recap, challenges, call bingo, milestones */
+.recap{border-left:5px solid var(--disc)}
+.recap .line{font-family:var(--f-display);font-size:var(--t-xl);font-weight:700;line-height:1.35;margin:0 0 var(--s3)}
+.recap .line span{white-space:nowrap}
+.recap .ctl{min-height:40px}
+.chal{list-style:none;margin:0;padding:0;display:grid;gap:var(--s4)}
+.chal .top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
+.chal .top b{font-weight:700}
+.chal .top span{font-size:var(--t-sm);color:var(--muted);white-space:nowrap}
+.chal .done .top span{color:var(--ok);font-weight:700}
+.chal small{display:block;color:var(--muted);font-size:var(--t-xs);margin-top:4px}
+.prog{height:10px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;border-radius:inherit;background:var(--o-fill)}
+.done .prog i{background:var(--ok-fill)}
+.bingo{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bingo li{border:1px dashed var(--line-strong);border-radius:var(--r-md);padding:8px 4px;text-align:center;font-size:var(--t-sm);color:var(--muted);line-height:1.25}
+.bingo li small{display:block;font-size:var(--t-xs)}
+.bingo li.hit{border-style:solid;border-color:transparent;background:var(--ok-soft);color:var(--ok);font-weight:700}
+@media (max-width:480px){.bingo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.trk-status .moment{display:block;font-size:var(--t-lg);margin-bottom:2px}
 .flow{display:block;width:100%;height:auto;margin-top:var(--s2)}
 .coach-lock{max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--e1)}
 .coach-lock h3{font-size:var(--t-xl);margin:0 0 var(--s2)}
@@ -1639,7 +1659,9 @@ function logPoint(r){
   persistGame(g);renderAllData();
   var us=0;g.points.forEach(function(p){if(p.result==="us")us++;});
   var last=g.points[g.points.length-1];
+  var mo=pointMoment(g);
   trkStatus("Point "+g.points.length+" logged: "+(r==="us"?(last.side==="O"?"we held":"we broke"):"they scored")+". "+us+"–"+(g.points.length-us)+". Next we’re on "+(T.side==="O"?"offence":"defence")+".",true,last.result==="us"?(!last.goal&&!last.note?"Add scorer":""):(!last.note?"Add a note":""));
+  if(mo){var st=document.getElementById("trkStatus");if(st.firstChild)st.firstChild.insertBefore(h("strong","moment",mo),st.firstChild.firstChild);}
 }
 /* Confirms each logged point on screen and to screen readers, with a one-tap undo. */
 var trkTimer=null;
@@ -1888,6 +1910,98 @@ function makeSortable(table){
 function card(cls,title){var c=h("div","ins-card"+(cls?" "+cls:""));if(title)c.appendChild(h("h3",null,title));return c;}
 function callMood(w,n){if(n<3)return ["Early days",""];var r=w/n;return r>=.6?["Working well","good"]:r>=.4?["Mixed",""]:["Worth another look",""];}
 
+/* ---------- Fun facts, challenges and milestones (team-level; milestones only for the viewer) ---------- */
+var GOALS={scorers:6,breaks:3,hold:70};
+var BINGO=CALLS.filter(function(c){return c[0];});
+function onSheet(p){return p.result==="us"?[p.goal,p.assist,p.hockey].filter(Boolean):[];}
+function sheetNames(games){var o={};games.forEach(function(g){g.points.forEach(function(p){onSheet(p).forEach(function(n){o[n]=1;});});});return Object.keys(o);}
+function anyScorers(games){return games.some(function(g){return g.points.some(function(p){return onSheet(p).length>0;});});}
+/* The score we came back from: down by 2 or more, then level or in front. */
+function comeback(g){var us=0,them=0,low=0,at="",best="",bestD=0;
+  g.points.forEach(function(p){if(p.result==="us")us++;else them++;
+    if(them-us>low){low=them-us;at=us+"–"+them;}
+    if(low>=2&&us>=them){if(low>bestD){bestD=low;best=at;}low=0;}});
+  return best;}
+function callOfDay(games){var c={};games.forEach(function(g){g.points.forEach(function(p){pcalls(p).forEach(function(k){var x=c[k]=c[k]||[0,0];x[1]++;if(p.result==="us")x[0]++;});});});
+  var k=Object.keys(c).filter(function(k){return c[k][0]>=2;}).sort(function(a,b){return c[b][0]-c[a][0]||c[b][0]/c[b][1]-c[a][0]/c[a][1];})[0];
+  return k?callName(k)+" ("+c[k][0]+" of "+c[k][1]+")":"";}
+function tourGoals(all){var n=0;all.forEach(function(g){g.points.forEach(function(p){if(p.result==="us")n++;});});return n;}
+/* A 25th/50th/75th… goal of the tournament scored in game g. */
+function goalMilestone(all,g){var n=0,hit=0;all.forEach(function(x){x.points.forEach(function(p){if(p.result==="us"){n++;if(x.id===g.id&&n%25===0)hit=n;}});});return hit;}
+/* Thrower → catcher pairs that scored together for the first time in game g. */
+function newConnections(all,g){var seen={},fresh=[];
+  all.forEach(function(x){x.points.forEach(function(p){if(p.result!=="us"||!p.goal||!p.assist)return;var k=p.assist+" → "+p.goal;
+    if(!seen[k]){seen[k]=1;if(x.id===g.id)fresh.push(k);}});});
+  return fresh;}
+var BADGES=[
+ ["goal","First goal","Score a goal"],
+ ["assist","First assist","Throw an assist"],
+ ["hockey","First hockey assist","Make the pass before the assist"],
+ ["hat","Hat-trick","3 goals in one game"],
+ ["conn","Connector","Assist 3 different teammates"],
+ ["both","Both ways","Score on an O point and on a D point"],
+ ["breaks","Break crew","On the line for 3 breaks"],
+ ["bounce","Bounce back","On the line 3 times when we scored straight after they did"]];
+/* Which milestones a player has unlocked this tournament, and in which game. */
+function milestones(all,n){var got={},brk=0,bb=0,to={},gO=0,gD=0;
+  all.forEach(function(g){var gg=0,prev="";
+    function earn(k){if(!got[k])got[k]=g.id;}
+    g.points.forEach(function(p){var won=p.result==="us",on=p.line.indexOf(n)>=0;
+      if(won){
+        if(p.goal===n){earn("goal");if(++gg>=3)earn("hat");if(p.side==="O")gO++;else gD++;if(gO&&gD)earn("both");}
+        if(p.assist===n){earn("assist");if(p.goal&&p.goal!==n)to[p.goal]=1;if(Object.keys(to).length>=3)earn("conn");}
+        if(p.hockey===n)earn("hockey");
+        if(on&&p.side==="D"&&++brk>=3)earn("breaks");
+        if(on&&prev==="them"&&++bb>=3)earn("bounce");}
+      prev=won?"us":"them";});});
+  return got;}
+function progRow(ul,title,val,goal,label,hint){
+  var done=val>=goal,li=h("li",done?"done":"");var top=h("div","top");top.appendChild(h("b",null,title));top.appendChild(h("span",null,done?"Done ✓ · "+label:label));li.appendChild(top);
+  var pr=h("div","prog");pr.setAttribute("aria-hidden","true");var i=h("i");i.style.width=Math.min(100,goal?100*val/goal:0)+"%";pr.appendChild(i);li.appendChild(pr);
+  if(hint)li.appendChild(h("small",null,hint));ul.appendChild(li);}
+function copyText(txt,btn){var ok=function(){var o=btn.textContent;btn.textContent="Copied ✓";setTimeout(function(){btn.textContent=o;},2000);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){window.prompt("Copy this:",txt);});else window.prompt("Copy this:",txt);}
+/* One line for the team chat after a game or a day. */
+function recapCard(games,F,one,all){
+  var c=card("wide recap",one?"Game recap":"Tournament so far"),bits=[];
+  var us=0,them=0,br=0,best=0;F.forEach(function(x){us+=x.f.us;them+=x.f.them;br+=x.f.breaks;if(x.f.best>best)best=x.f.best;});
+  if(one)bits.push("Impact Ladies "+us+"–"+them+" "+F[0].g.opp);
+  else{var w=F.filter(function(x){return x.f.us>x.f.them;}).length;bits.push(games.length+(games.length===1?" game":" games")+(w?", "+w+(w===1?" win":" wins"):"")+", "+us+"–"+them+" in points");}
+  if(br)bits.push(br+(br===1?" break":" breaks"));
+  if(best>=3)bits.push(best+" in a row");
+  var sn=sheetNames(games).length;if(sn)bits.push(sn+" on the scoresheet");
+  var cd=callOfDay(games);if(cd)bits.push("call of the day: "+cd);
+  if(one){var cb=comeback(F[0].g);if(cb)bits.push("back from "+cb);}
+  var line=h("p","line");bits.forEach(function(b,i){if(i)line.appendChild(document.createTextNode(" · "));line.appendChild(h("span",null,b));});c.appendChild(line);
+  var btn=h("button","ctl","Copy for the team chat");btn.type="button";btn.addEventListener("click",function(){copyText(bits.join(" · "),btn);});c.appendChild(btn);
+  return c;}
+function challengeCard(games,F,one){
+  var c=card("","Team challenges"),ul=h("ul","chal");
+  if(anyScorers(games)){var sn=sheetNames(games).length,goal=one?GOALS.scorers:Math.max(1,T.roster.length);
+    progRow(ul,"Spread the love",sn,goal,sn>=goal?sn+(sn===1?" player":" players"):sn+" of "+goal+" players",one?"Aim: "+GOALS.scorers+" different players with a goal, assist or hockey assist this game.":"Everyone on the scoresheet at least once this tournament.");}
+  else progRow(ul,"Spread the love",0,one?GOALS.scorers:Math.max(1,T.roster.length),"–","Pick who scored when we score, and this fills in.");
+  if(one){var f=F[0].f;progRow(ul,"Break target",f.breaks,GOALS.breaks,f.breaks>=GOALS.breaks?f.breaks+" breaks":f.breaks+" of "+GOALS.breaks,"Aim: score on "+GOALS.breaks+" D points this game.");
+    if(f.o)progRow(ul,"Hold on O",Math.round(100*f.holds/f.o),GOALS.hold,pct(f.holds,f.o)+" · aim "+GOALS.hold+"%","Aim: score on "+GOALS.hold+"% of our O points ("+f.holds+" of "+f.o+" so far).");}
+  else{var hit=F.filter(function(x){return x.f.breaks>=GOALS.breaks;}).length;progRow(ul,"Break target",hit,F.length,hit+" of "+F.length+" games",GOALS.breaks+" or more breaks in a game.");
+    var o=0,hd=0;F.forEach(function(x){o+=x.f.o;hd+=x.f.holds;});if(o)progRow(ul,"Hold on O",Math.round(100*hd/o),GOALS.hold,pct(hd,o)+" · aim "+GOALS.hold+"%","Across every game.");}
+  c.appendChild(ul);return c;}
+function bingoCard(all){
+  var c=card("","Call bingo"),n={};all.forEach(function(g){g.points.forEach(function(p){pcalls(p).forEach(function(k){n[k]=(n[k]||0)+1;});});});
+  var used=BINGO.filter(function(k){return n[k[0]];}).length;
+  c.appendChild(h("p","hint",used===BINGO.length?"Bingo! Every call used this tournament 🎉":used+" of "+BINGO.length+" calls used this tournament. Can we use them all?"));
+  var ul=h("ul","bingo");BINGO.forEach(function(k){var hit=n[k[0]];var li=h("li",hit?"hit":"");li.appendChild(document.createTextNode((hit?"✓ ":"")+k[1]));li.appendChild(h("small",null,hit?"called "+hit+"×":"not yet"));ul.appendChild(li);});
+  c.appendChild(ul);return c;}
+/* A short team-level shout-out after logging a point we scored. */
+function pointMoment(g){var last=g.points[g.points.length-1];if(!last||last.result!=="us")return "";
+  var us=0,them=0,low=0,run=0;g.points.forEach(function(p,i){if(p.result==="us"){us++;run++;}else{them++;run=0;}if(i<g.points.length-1&&them-us>low)low=them-us;});
+  var tg=tourGoals(insGames());
+  if(tg%25===0)return "🎉 Our "+tg+"th goal of the tournament!";
+  if(low>=2&&us===them)return "All square at "+us+"–"+them+". What a comeback!";
+  if(low>=2&&us===them+1)return "In front after being down by "+low+"!";
+  if(run>=3)return "🔥 "+run+" in a row!";
+  if(last.side==="D")return "That’s a break!";
+  return "";}
+
 function renderTeamInsights(body,games){
   var pts=0;games.forEach(function(g){pts+=g.points.length;});
   if(!pts){body.appendChild(h("div","empty-ins",T.scope==="game"?"No points logged for this game yet. Log a point and the numbers appear here.":"No points logged in the tournament yet."));return;}
@@ -1907,7 +2021,14 @@ function renderTeamInsights(body,games){
   if(tot.best>=2)gm.push("We scored "+tot.best+" in a row"+(one?"":" vs "+tot.bestOpp)+".");
   if(tot.breaks>=1)gm.push("We broke them "+tot.breaks+(tot.breaks===1?" time":" times")+" on D.");
   if(tot.bW>=1)gm.push("After they scored, we hit straight back "+tot.bW+(tot.bW===1?" time":" times")+".");
-  if(tot.o>=3&&tot.holds/tot.o>=.6)gm.push("We held on O "+tot.holds+" of "+tot.o+" times.");
+  if(tot.o>=3&&tot.holds===tot.o)gm.push("We held every O point ("+tot.o+" of "+tot.o+").");
+  else if(tot.o>=3&&tot.holds/tot.o>=.6)gm.push("We held on O "+tot.holds+" of "+tot.o+" times.");
+  var allG=insGames();
+  F.forEach(function(x){var cb=comeback(x.g);if(cb)gm.push("We came back from "+cb+(one?"":" vs "+x.g.opp)+".");});
+  if(one){var ms=goalMilestone(allG,F[0].g);if(ms)gm.push("Our "+ms+"th goal of the tournament came in this game.");
+    var nc=newConnections(allG,F[0].g);if(nc.length)gm.push((nc.length===1?"A new connection scored":nc.length+" new connections scored")+" for the first time: "+nc.slice(0,3).join(", ")+(nc.length>3?" and "+(nc.length-3)+" more":"")+".");}
+  else{var tg=tourGoals(games);if(tg>=25)gm.push(tg+" goals so far this tournament.");}
+  var snm=sheetNames(games).length;if(snm>=3)gm.push(snm+" different players got on the scoresheet.");
   if(gm.length){var t=h("div","take good");t.appendChild(h("h4",null,"Good moments"));t.firstChild.style.margin="0 0 4px";var ul=h("ul");gm.forEach(function(x){ul.appendChild(h("li",null,x));});t.appendChild(ul);body.appendChild(t);}
   var cards=h("div","ins-cards");
   /* My game */
@@ -1952,8 +2073,21 @@ function rateRow(label,pts){var o=0,oW=0,d=0,dW=0,w=0;pts.forEach(function(p){if
 function lineType(line){var best=null;PRESETS.forEach(function(p){var c=line.filter(function(n){return p[1].indexOf(n)>=0;}).length;if(c>=6&&(!best||c>best.c))best={n:p[0],c:c};});return best?best.n:"Mixed";}
 function short(s){s=String(s);return s.length>12?s.slice(0,11)+"…":s;}
 
+/* Every player's milestones this tournament (coach only). */
+function milestoneCard(all,gameId){
+  var names=uniq(T.roster.concat([].concat.apply([],all.map(function(g){return [].concat.apply([],g.points.map(function(p){return p.line;}));}))));
+  var rows=names.sort(function(a,b){return a.localeCompare(b);}).map(function(n){var got=milestones(all,n),k=0;
+    var r=[n].concat(BADGES.map(function(b){var on=got[b[0]];if(on)k++;return on?(gameId&&on===gameId?"✓ new":"✓"):"";}));r.push(k+" of "+BADGES.length);return r;});
+  return tableCard("wide","Milestones",["Player"].concat(BADGES.map(function(b){return b[1];})).concat(["Total"]),rows,
+    BADGES.map(function(b){return b[1]+": "+b[2].charAt(0).toLowerCase()+b[2].slice(1);}).join(". ")+". For the whole tournament"+(gameId?"; “new” means unlocked in this game.":"."));}
 function renderCoachMore(body,games){
   var cards=h("div","ins-cards");cards.style.marginTop="var(--s5)";
+  /* Fun facts: recap, challenges, call bingo and milestones */
+  var F=games.filter(function(g){return g.points.length;}).map(function(g){return {g:g,f:gameFlow(g)};}),allG=insGames(),one=T.scope==="game"&&F.length===1;
+  if(F.length){cards.appendChild(recapCard(F.map(function(x){return x.g;}),F,one,allG));
+    cards.appendChild(challengeCard(F.map(function(x){return x.g;}),F,one));
+    cards.appendChild(bingoCard(allG));
+    cards.appendChild(milestoneCard(allG,one?F[0].g.id:""));}
   var all=[];games.forEach(function(g){g.points.forEach(function(p,i){all.push({p:p,g:g,i:i});});});
   var RATE_HEAD=["","Points","O held","D broken","We scored"];
   /* Score flow: one chart per game */
@@ -1987,7 +2121,7 @@ function renderCoachMore(body,games){
   /* Preset lines */
   var LT={},lk=["BabyMonster","NewJeans","D line (UP)","Mixed"];all.forEach(function(x){var t=lineType(x.p.line);(LT[t]=LT[t]||[]).push(x.p);});
   cards.appendChild(tableCard("","Lines",["Line","Points","O held","D broken","We scored"],lk.filter(function(k){return LT[k];}).map(function(k){return rateRow(k,LT[k]);}),"A point counts as a preset line when at least 6 of the 7 players are from it."));
-  /* Calls: by opponent, by player, unused */
+  /* Calls: by opponent, by player (unused calls are in Call bingo) */
   var used=uniq([].concat.apply([],all.map(function(x){return pcalls(x.p);})));
   function wn(list){var n=list.length,w=list.filter(function(p){return p.result==="us";}).length;return n?w+"/"+n:"–";}
   if(used.length){
@@ -1995,8 +2129,6 @@ function renderCoachMore(body,games){
       used.map(function(c){return [callName(c)].concat(played.map(function(g){return wn(g.points.filter(function(p){return pcalls(p).indexOf(c)>=0;}));}));}),"We scored / times called."));
     cards.appendChild(tableCard("wide","Calls by player",["Player"].concat(used.map(callName)),
       names.map(function(n){return [n].concat(used.map(function(c){return wn(all.filter(function(x){return pcalls(x.p).indexOf(c)>=0&&x.p.line.indexOf(n)>=0;}).map(function(x){return x.p;}));}));}),"We scored / points she was on for that call."));}
-  var unused=CALLS.filter(function(c){return c[0]&&used.indexOf(c[0])<0;}).map(function(c){return c[1];});
-  if(unused.length){var uc=card("","Calls not used yet");uc.appendChild(h("p",null,unused.join(", ")+"."));cards.appendChild(uc);}
   /* Connections */
   var C={};all.forEach(function(x){var p=x.p;if(p.result==="us"&&p.goal&&p.assist){var k=p.assist+" → "+p.goal;C[k]=(C[k]||0)+1;}});
   var ck=Object.keys(C).sort(function(a,b){return C[b]-C[a]||a.localeCompare(b);});

@@ -755,7 +755,7 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink)}
         <select id="gameSel" class="field-in" aria-label="Game"></select>
         <input id="newGame" class="field-in" placeholder="Opponent name" aria-label="Opponent name for a new game" maxlength="40">
         <button class="ctl" id="addGame" type="button">Start game</button>
-        <p class="hint coach-only" id="newGameHint" hidden>Only the coach can start a new game. Coach: choose your name in Display.</p>
+        <p class="hint coach-only" id="newGameHint" hidden>Only Coach Kwan and Suet can start, rename or delete a game. If that’s you, choose your name in Display.</p>
       </div>
       <div class="score" id="score" aria-live="polite"></div>
     </div>
@@ -1544,9 +1544,9 @@ function renderTracker(){
   var sc=document.getElementById("score");sc.innerHTML="";
   if(g){var us=0,them=0;g.points.forEach(function(p){if(p.result==="us")us++;else them++;});
     sc.appendChild(h("span",null,us+"–"+them));
-    if(T.renaming&&T.canWrite)sc.appendChild(oppEditor(g));
+    if(T.renaming&&T.canWrite&&canManage())sc.appendChild(oppEditor(g));
     else{var orow=h("small","opp-row");orow.appendChild(h("span",null,"Impact Ladies vs "+g.opp));
-      if(T.canWrite){var rb=h("button","linkbtn","Rename");rb.type="button";rb.id="oppRename";rb.setAttribute("aria-label","Rename opponent "+g.opp);
+      if(T.canWrite&&canManage()){var rb=h("button","linkbtn","Rename");rb.type="button";rb.id="oppRename";rb.setAttribute("aria-label","Rename opponent "+g.opp);
         rb.addEventListener("click",function(){T.renaming=true;renderTracker();});orow.appendChild(rb);}
       sc.appendChild(orow);}}
   Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.setAttribute("aria-pressed",b.dataset.side===T.side?"true":"false");});
@@ -1580,11 +1580,11 @@ function renderTracker(){
   var can=!!g&&T.canWrite&&T.sel.length===7;
   Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
   ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
-  /* Only the coach (picked under "Who are you?" in Display) starts new games. Not a lock: anyone can pick the coach. */
-  var coach=isCoach();document.getElementById("newGame").hidden=document.getElementById("addGame").hidden=!coach;document.getElementById("newGameHint").hidden=coach;
+  /* Only the coach and Suet (picked under "Who are you?" in Display) start, rename and delete games. Not a lock: anyone can pick those names. */
+  var coach=canManage();document.getElementById("newGame").hidden=document.getElementById("addGame").hidden=!coach;document.getElementById("newGameHint").hidden=coach;
   /* log */
   var ol=document.getElementById("pointLog");ol.innerHTML="";ol.classList.toggle("editing",T.editing>=0&&T.canWrite);
-  if(!g){ol.appendChild(h("li",null,isCoach()?"Start a game to begin logging.":"Pick a game from the list to begin logging. The coach starts new games."));}
+  if(!g){ol.appendChild(h("li",null,canManage()?"Start a game to begin logging.":"Pick a game from the list to begin logging."));}
   else if(!g.points.length){ol.appendChild(h("li",null,"No points yet. Pick the line and log the first point."));}
   else{ g.points.slice().reverse().forEach(function(p,ri){var i=g.points.length-ri;
     var li=h("li");li.appendChild(h("b",null,"Point "+i+" "));
@@ -1605,7 +1605,7 @@ function renderTracker(){
     }
     ol.appendChild(li);});}
   document.getElementById("undo").hidden=!(g&&g.points.length);
-  document.getElementById("delGame").hidden=!g;
+  document.getElementById("delGame").hidden=!g||!canManage();
   document.getElementById("trkCsv").hidden=!(g&&g.points.length);
 }
 
@@ -1737,9 +1737,11 @@ function fillWho(se,names,val,blank){se.innerHTML="";var o=h("option",null,blank
   names.forEach(function(n){var x=h("option",null,n);x.value=n;se.appendChild(x);});se.value=names.indexOf(val)>=0?val:"";}
 function scoreLine(p){if(p.result!=="us")return "";var a=[];if(p.goal)a.push("Goal: "+p.goal);if(p.assist)a.push("Assist: "+p.assist);if(p.hockey)a.push("Hockey assist: "+p.hockey);return a.join(" · ");}
 document.getElementById("gameSel").addEventListener("change",function(){if(this.value)adoptGame(this.value);T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.to=0;T.renaming=false;T.editing=-1;trkStatus("");renderAllData();});
-function isCoach(){return COACHES.indexOf(ME)>=0;}
+/* Who may start, rename and delete games: the coaches plus these players. */
+var GAME_ADMINS=["Suet"];
+function canManage(){return !!ME&&(COACHES.indexOf(ME)>=0||GAME_ADMINS.indexOf(ME)>=0);}
 function addGame(){
-  if(!T.canWrite||!isCoach())return;
+  if(!T.canWrite||!canManage())return;
   var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
   var g={id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),opp:opp,createdAt:Date.now(),points:[]};
   T.games.push(g);T.gameId=g.id;T.side="O";T.sel=[];T.to=0;T.renaming=false;inp.value="";
@@ -1748,7 +1750,7 @@ function addGame(){
 document.getElementById("addGame").addEventListener("click",addGame);
 document.getElementById("newGame").addEventListener("keydown",function(e){if(e.key==="Enter")addGame();});
 document.getElementById("undo").addEventListener("click",undoPoint);
-document.getElementById("delGame").addEventListener("click",function(){var g=curGame();if(!g||!T.canWrite)return;
+document.getElementById("delGame").addEventListener("click",function(){var g=curGame();if(!g||!T.canWrite||!canManage())return;
   if(!confirm("Delete the game vs "+g.opp+" and its "+g.points.length+" logged points? This can’t be undone."))return;
   T.games=T.games.filter(function(x){return x.id!==g.id;});T.gameId=T.games.length?T.games[T.games.length-1].id:null;persistDelete(g.id);renderAllData();});
 function addPlayer(){var inp=document.getElementById("newPlayer");var n=inp.value.trim();if(!n||!T.canWrite)return;

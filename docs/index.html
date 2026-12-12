@@ -287,6 +287,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .trk-games{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .trk-games select{min-width:200px}
 .trk-games input{width:180px}
+.trk-games .coach-only{margin:0;flex:1 1 220px}
 .score{font-family:var(--f-display);font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
 .score small{font-family:var(--f-body);font-weight:400;font-size:var(--t-sm);color:var(--muted);letter-spacing:0}
 .score:empty{display:none}
@@ -754,6 +755,7 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink)}
         <select id="gameSel" class="field-in" aria-label="Game"></select>
         <input id="newGame" class="field-in" placeholder="Opponent name" aria-label="Opponent name for a new game" maxlength="40">
         <button class="ctl" id="addGame" type="button">Start game</button>
+        <p class="hint coach-only" id="newGameHint" hidden>Only the coach can start a new game. Coach: choose your name in Display.</p>
       </div>
       <div class="score" id="score" aria-live="polite"></div>
     </div>
@@ -1578,9 +1580,11 @@ function renderTracker(){
   var can=!!g&&T.canWrite&&T.sel.length===7;
   Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.disabled=!can;});
   ["addGame","newGame","undo","delGame","addPlayer","newPlayer"].forEach(function(id){document.getElementById(id).disabled=!T.canWrite;});
+  /* Only the coach (picked under "Who are you?" in Display) starts new games. Not a lock: anyone can pick the coach. */
+  var coach=isCoach();document.getElementById("newGame").hidden=document.getElementById("addGame").hidden=!coach;document.getElementById("newGameHint").hidden=coach;
   /* log */
   var ol=document.getElementById("pointLog");ol.innerHTML="";ol.classList.toggle("editing",T.editing>=0&&T.canWrite);
-  if(!g){ol.appendChild(h("li",null,"Start a game to begin logging."));}
+  if(!g){ol.appendChild(h("li",null,isCoach()?"Start a game to begin logging.":"Pick a game from the list to begin logging. The coach starts new games."));}
   else if(!g.points.length){ol.appendChild(h("li",null,"No points yet. Pick the line and log the first point."));}
   else{ g.points.slice().reverse().forEach(function(p,ri){var i=g.points.length-ri;
     var li=h("li");li.appendChild(h("b",null,"Point "+i+" "));
@@ -1733,8 +1737,9 @@ function fillWho(se,names,val,blank){se.innerHTML="";var o=h("option",null,blank
   names.forEach(function(n){var x=h("option",null,n);x.value=n;se.appendChild(x);});se.value=names.indexOf(val)>=0?val:"";}
 function scoreLine(p){if(p.result!=="us")return "";var a=[];if(p.goal)a.push("Goal: "+p.goal);if(p.assist)a.push("Assist: "+p.assist);if(p.hockey)a.push("Hockey assist: "+p.hockey);return a.join(" · ");}
 document.getElementById("gameSel").addEventListener("change",function(){if(this.value)adoptGame(this.value);T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.to=0;T.renaming=false;T.editing=-1;trkStatus("");renderAllData();});
+function isCoach(){return COACHES.indexOf(ME)>=0;}
 function addGame(){
-  if(!T.canWrite)return;
+  if(!T.canWrite||!isCoach())return;
   var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
   var g={id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),opp:opp,createdAt:Date.now(),points:[]};
   T.games.push(g);T.gameId=g.id;T.side="O";T.sel=[];T.to=0;T.renaming=false;inp.value="";

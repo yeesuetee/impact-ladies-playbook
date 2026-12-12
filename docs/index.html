@@ -290,6 +290,14 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .score{font-family:var(--f-display);font-weight:800;font-size:40px;letter-spacing:-.02em;line-height:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
 .score small{font-family:var(--f-body);font-weight:400;font-size:var(--t-sm);color:var(--muted);letter-spacing:0}
 .score:empty{display:none}
+.score .opp-row{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;justify-content:flex-end}
+.score .opp-row .linkbtn{min-height:32px;font-size:var(--t-xs)}
+.opp-edit{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:flex-end;font-family:var(--f-body);font-size:var(--t-sm);font-weight:400;letter-spacing:0}
+.opp-edit .field-in{width:180px;max-width:100%}
+.stepper{display:inline-flex;align-items:center;gap:var(--s2)}
+.stepper button{width:var(--tap);height:var(--tap);min-height:0;padding:0;font-size:22px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.stepper button:disabled{opacity:.4}
+.stepper output{min-width:2ch;text-align:center;font-weight:800;font-size:var(--t-lg);font-variant-numeric:tabular-nums}
 .trk-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--s5);align-items:start}
 .builder,.log{padding:var(--s5)}
 .builder h2,.log h2{font-size:var(--t-xl);font-weight:700;margin-bottom:var(--s2)}
@@ -357,6 +365,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--muted);font-size:var(--t-sm);bo
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:var(--r-pill);margin-right:4px}
 .pill.o{background:var(--o-soft);color:var(--o)}.pill.d{background:var(--d-soft);color:var(--d)}
 .pill.w{background:var(--ok-soft);color:var(--ok)}.pill.l{background:var(--surface-2);color:var(--muted)}
+.pill.to{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;min-height:var(--tap);padding:0 4px;font-size:var(--t-sm)}
 .linkbtn:hover{color:var(--ink)}
 #delGame{color:var(--d)}
@@ -517,7 +526,9 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink)}
   .trk-top{grid-template-columns:1fr;padding:var(--s4)}
   .trk-games select,.trk-games input{flex:1 1 100%;width:auto;min-width:0}
   .trk-games #addGame{flex:1 1 100%}
-  .score{align-items:flex-start;text-align:left;flex-direction:row;align-items:baseline;gap:var(--s3)}
+  .score{align-items:flex-start;text-align:left;flex-direction:row;align-items:baseline;gap:var(--s3);flex-wrap:wrap}
+  .score .opp-row,.opp-edit{justify-content:flex-start}
+  .opp-edit .field-in{flex:1 1 160px;width:auto}
   .builder,.log,.team-grid > .card,.roster-grid > .card,.ins-grid > div{padding:var(--s4)}
   aside.notes{padding:var(--s4) var(--s4) var(--s1)}
   .view-head p{font-size:var(--t-md)}
@@ -758,6 +769,7 @@ th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink)}
         <div class="pchips" id="pchips"></div>
         <div class="selc" id="selCount"></div>
         <div class="row calls-row"><span class="lbl" id="callsLbl">Calls</span><div class="call-chips" id="callChips" role="group" aria-labelledby="callsLbl"></div></div>
+        <div class="row to-row"><span class="lbl" id="toLbl">Turnovers</span><span class="stepper" id="toStep" role="group" aria-labelledby="toLbl"></span></div>
         <div class="row note-row"><label class="lbl" for="noteIn">Note</label><input id="noteIn" class="field-in" placeholder="Optional: what happened this point" maxlength="200" autocomplete="off"></div>
         <fieldset class="scorers" id="scorers">
           <legend>If we score <span class="opt">(optional)</span></legend>
@@ -1489,7 +1501,7 @@ function callChips(box,list,onChange){box.innerHTML="";
     b.addEventListener("click",function(){var i=list.indexOf(k[0]);if(i>=0)list.splice(i,1);else list.push(k[0]);callChips(box,list,onChange);if(onChange)onChange();});
     box.appendChild(b);});}
 function callName(id){for(var i=0;i<CALLS.length;i++)if(CALLS[i][0]===id)return CALLS[i][1];return id||"No call";}
-var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],calls:[],note:"",goal:{s:"",a:"",h:""},editing:-1,scope:"game",canWrite:true};
+var T={games:[],roster:DEFAULT_ROSTER.slice(),gameId:null,side:"O",sel:[],calls:[],note:"",goal:{s:"",a:"",h:""},to:0,renaming:false,editing:-1,scope:"game",canWrite:true};
 /* Outside claude.ai (e.g. GitHub Pages) there is no downloads capability, so fall back to a normal browser download. */
 var FALLBACK_DL={save:function(o){return new Promise(function(res,rej){try{var b=new Blob([o.data],{type:"text/csv"});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);res();}catch(e){rej(e);}});}};
 var DB=null,DL=FALLBACK_DL,chains={};
@@ -1529,7 +1541,12 @@ function renderTracker(){
   var g=curGame();
   var sc=document.getElementById("score");sc.innerHTML="";
   if(g){var us=0,them=0;g.points.forEach(function(p){if(p.result==="us")us++;else them++;});
-    sc.appendChild(h("span",null,us+"–"+them));sc.appendChild(h("small",null,"Impact Ladies vs "+g.opp));}
+    sc.appendChild(h("span",null,us+"–"+them));
+    if(T.renaming&&T.canWrite)sc.appendChild(oppEditor(g));
+    else{var orow=h("small","opp-row");orow.appendChild(h("span",null,"Impact Ladies vs "+g.opp));
+      if(T.canWrite){var rb=h("button","linkbtn","Rename");rb.type="button";rb.id="oppRename";rb.setAttribute("aria-label","Rename opponent "+g.opp);
+        rb.addEventListener("click",function(){T.renaming=true;renderTracker();});orow.appendChild(rb);}
+      sc.appendChild(orow);}}
   Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.setAttribute("aria-pressed",b.dataset.side===T.side?"true":"false");});
   /* chips */
   var counts={},runs={};
@@ -1551,6 +1568,7 @@ function renderTracker(){
   c.textContent=lineCount(T.sel.length);
   c.className="selc"+(T.sel.length===7?" ok":"");
   callChips(document.getElementById("callChips"),T.calls);
+  stepper(document.getElementById("toStep"),T.to,function(v){T.to=v;renderTracker();},"Turnovers this point");
   var ni=document.getElementById("noteIn");if(ni.value!==T.note)ni.value=T.note;ni.disabled=!T.canWrite;
   var onLine=T.sel.slice().sort(function(a,b){return a.localeCompare(b);});
   [["s","scG"],["a","scA"],["h","scH"]].forEach(function(k){
@@ -1569,6 +1587,7 @@ function renderTracker(){
     li.appendChild(h("span","pill "+p.side.toLowerCase(),p.side==="O"?"O":"D"));
     li.appendChild(h("span","pill "+(p.result==="us"?"w":"l"),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored"));
     if(pcalls(p).length)li.appendChild(h("span",null," "+callsName(p)));
+    if(p.to)li.appendChild(h("span","pill to",p.to+(p.to===1?" turnover":" turnovers")));
     li.appendChild(h("span","who",p.line.join(", ")));
     var pi=i-1;
     if(T.editing===pi&&T.canWrite){
@@ -1590,7 +1609,7 @@ function renderTracker(){
    Saving goes through persistGame, so the team sheet gets the change too. */
 function pointEditor(g,pi){
   var p=g.points[pi],n=pi+1;
-  var D={side:p.side,result:p.result,line:p.line.slice(),calls:pcalls(p).slice(),note:p.note||"",goal:p.goal||"",assist:p.assist||"",hockey:p.hockey||""};
+  var D={side:p.side,result:p.result,line:p.line.slice(),calls:pcalls(p).slice(),note:p.note||"",goal:p.goal||"",assist:p.assist||"",hockey:p.hockey||"",to:p.to||0};
   var fm=h("div","pn-edit");fm.setAttribute("role","group");fm.setAttribute("aria-label","Edit point "+n);
   function focusBack(){setTimeout(function(){var b=document.querySelector('[data-note-pt="'+pi+'"]');if(b)b.focus();},0);}
   function seg(label,opts,key){var row=h("div","pe-row");var lb=h("span","lbl",label);row.appendChild(lb);
@@ -1612,6 +1631,10 @@ function pointEditor(g,pi){
   /* call */
   var cr=h("div","pe-row pe-col");cr.appendChild(h("span","lbl","Calls"));var cc=h("div","call-chips");cc.setAttribute("role","group");cc.setAttribute("aria-label","Calls");
   callChips(cc,D.calls);cr.appendChild(cc);fm.appendChild(cr);
+  /* turnovers */
+  var tr=h("div","pe-row");tr.appendChild(h("span","lbl","Turnovers"));var ts=h("span","stepper");ts.setAttribute("role","group");ts.setAttribute("aria-label","Turnovers");
+  function drawTo(){stepper(ts,D.to,function(v){D.to=v;drawTo();},"Turnovers for point "+n);}
+  drawTo();tr.appendChild(ts);fm.appendChild(tr);
   /* scorers */
   var box=h("div","pn-sc"),scs={};
   [["goal","Goal"],["assist","Assist"],["hockey","Hockey assist"]].forEach(function(k){var lb=h("label",null,k[1]);var se=h("select","field-in");
@@ -1635,6 +1658,7 @@ function pointEditor(g,pi){
   function save(){if(sv.disabled)return;
     p.side=D.side;p.result=D.result;p.line=D.line.slice();setCalls(p,D.calls);
     var v=D.note.trim();if(v)p.note=v;else delete p.note;
+    if(D.to>0)p.to=D.to;else delete p.to;
     ["goal","assist","hockey"].forEach(function(k){if(D.result==="us"&&D[k])p[k]=D[k];else delete p[k];});
     if(pi===g.points.length-1)T.side=p.result==="us"?"D":"O";
     T.editing=-1;persistGame(g);renderAllData();trkStatus("Point "+n+" updated.",false);focusBack();}
@@ -1655,10 +1679,10 @@ function lineCount(n,edit){var act=edit?"save":"log the point";
 function logPoint(r){
   var g=curGame();if(!g||!T.canWrite||T.sel.length!==7)return;
   var pt={side:T.side,line:T.sel.slice(),result:r,t:Date.now()};setCalls(pt,T.calls);
-  var nt=T.note.trim();if(nt)pt.note=nt;if(ME)pt.by=ME;
+  var nt=T.note.trim();if(nt)pt.note=nt;if(ME)pt.by=ME;if(T.to>0)pt.to=T.to;
   if(r==="us"){if(T.goal.s)pt.goal=T.goal.s;if(T.goal.a)pt.assist=T.goal.a;if(T.goal.h)pt.hockey=T.goal.h;}
   g.points.push(pt);
-  T.side=(r==="us")?"D":"O";T.sel=[];T.calls=[];T.note="";T.goal={s:"",a:"",h:""};T.editing=-1;
+  T.side=(r==="us")?"D":"O";T.sel=[];T.calls=[];T.note="";T.goal={s:"",a:"",h:""};T.to=0;T.editing=-1;
   persistGame(g);renderAllData();
   var us=0;g.points.forEach(function(p){if(p.result==="us")us++;});
   var last=g.points[g.points.length-1];
@@ -1679,22 +1703,41 @@ function trkStatus(msg,withUndo,withNote){
   trkTimer=setTimeout(function(){s.innerHTML="";},12000);
 }
 function undoPoint(){var g=curGame();if(!g||!g.points.length||!T.canWrite)return;var n=g.points.length;var p=g.points.pop();
-  T.side=p.side;T.sel=p.line.slice();T.calls=pcalls(p).slice();T.note=p.note||"";T.goal={s:p.goal||"",a:p.assist||"",h:p.hockey||""};T.editing=-1;
+  T.side=p.side;T.sel=p.line.slice();T.calls=pcalls(p).slice();T.note=p.note||"";T.goal={s:p.goal||"",a:p.assist||"",h:p.hockey||""};T.to=p.to||0;T.editing=-1;
   persistGame(g);renderAllData();trkStatus("Point "+n+" removed. Its line and call are back in the builder.",false);}
 Array.prototype.forEach.call(document.querySelectorAll("[data-r]"),function(b){b.addEventListener("click",function(){logPoint(b.dataset.r);});});
 Array.prototype.forEach.call(document.querySelectorAll("[data-side]"),function(b){b.addEventListener("click",function(){T.side=b.dataset.side;renderTracker();});});
 document.getElementById("noteIn").addEventListener("input",function(){T.note=this.value;});
 [["s","scG"],["a","scA"],["h","scH"]].forEach(function(k){document.getElementById(k[1]).addEventListener("change",function(){T.goal[k[0]]=this.value;});});
+/* A − n + counter (never below 0). onChange gets the new value. */
+function stepper(box,val,onChange,label){box.innerHTML="";
+  var m=h("button","mini","−"),o=h("output",null,String(val)),pl=h("button","mini","+");m.type=pl.type="button";
+  m.setAttribute("aria-label","One fewer: "+label);pl.setAttribute("aria-label","One more: "+label);
+  o.setAttribute("aria-live","polite");o.setAttribute("aria-label",label+": "+val);
+  m.disabled=!T.canWrite||val<=0;pl.disabled=!T.canWrite||val>=99;
+  m.addEventListener("click",function(){if(val>0)onChange(val-1);setTimeout(function(){var b=box.querySelector("button");if(b&&!b.disabled)b.focus();else{b=box.querySelectorAll("button")[1];if(b)b.focus();}},0);});
+  pl.addEventListener("click",function(){if(val<99)onChange(val+1);setTimeout(function(){var b=box.querySelectorAll("button")[1];if(b)b.focus();},0);});
+  box.appendChild(m);box.appendChild(o);box.appendChild(pl);}
+/* Inline rename of the current game's opponent; saving rewrites the game on the team sheet. */
+function oppEditor(g){var f=h("div","opp-edit");f.setAttribute("role","group");f.setAttribute("aria-label","Rename opponent");
+  var inp=h("input","field-in");inp.value=g.opp;inp.maxLength=40;inp.setAttribute("aria-label","Opponent name");inp.autocomplete="off";
+  var sv=h("button","mini","Save");sv.type="button";var cn=h("button","linkbtn","Cancel");cn.type="button";
+  function back(){setTimeout(function(){var b=document.getElementById("oppRename");if(b)b.focus();},0);}
+  function save(){var v=inp.value.trim();T.renaming=false;
+    if(v&&v!==g.opp){var old=g.opp;g.opp=v;persistGame(g);renderAllData();trkStatus("Renamed "+old+" to "+v+".",false);}else renderTracker();back();}
+  sv.addEventListener("click",save);cn.addEventListener("click",function(){T.renaming=false;renderTracker();back();});
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();save();}else if(e.key==="Escape"){cn.click();}});
+  f.appendChild(inp);f.appendChild(sv);f.appendChild(cn);setTimeout(function(){inp.focus();inp.select();},0);return f;}
 /* Fills a "who" select with the players on that point; the first option is blank (all optional). */
 function fillWho(se,names,val,blank){se.innerHTML="";var o=h("option",null,blank);o.value="";se.appendChild(o);
   names.forEach(function(n){var x=h("option",null,n);x.value=n;se.appendChild(x);});se.value=names.indexOf(val)>=0?val:"";}
 function scoreLine(p){if(p.result!=="us")return "";var a=[];if(p.goal)a.push("Goal: "+p.goal);if(p.assist)a.push("Assist: "+p.assist);if(p.hockey)a.push("Hockey assist: "+p.hockey);return a.join(" · ");}
-document.getElementById("gameSel").addEventListener("change",function(){if(this.value)adoptGame(this.value);T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.editing=-1;trkStatus("");renderAllData();});
+document.getElementById("gameSel").addEventListener("change",function(){if(this.value)adoptGame(this.value);T.gameId=this.value||null;T.sel=[];T.note="";T.goal={s:"",a:"",h:""};T.to=0;T.renaming=false;T.editing=-1;trkStatus("");renderAllData();});
 function addGame(){
   if(!T.canWrite)return;
   var inp=document.getElementById("newGame");var opp=inp.value.trim()||("Opponent "+(T.games.length+1));
   var g={id:"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),opp:opp,createdAt:Date.now(),points:[]};
-  T.games.push(g);T.gameId=g.id;T.side="O";T.sel=[];inp.value="";
+  T.games.push(g);T.gameId=g.id;T.side="O";T.sel=[];T.to=0;T.renaming=false;inp.value="";
   persistGame(g);renderAllData();
 }
 document.getElementById("addGame").addEventListener("click",addGame);
@@ -2199,7 +2242,7 @@ function rowsToGames(rows){
     if(!g){g=G[id]={id:id,opp:String(r[2]||"Opponent"),createdAt:parseStamp(r[1])||parseStamp(r[10]),points:[]};order.push(g);}
     var n=parseInt(r[3],10);if(!(n>0))return;
     var p={n:n,side:String(r[4])==="D"?"D":"O",result:String(r[6])==="They scored"?"them":"us",line:String(r[8]||"").split(/;\s*/).filter(Boolean),t:parseStamp(r[10])};setCalls(p,String(r[5]||"").split(" + ").map(callId).filter(Boolean));
-    if(r[9])p.note=String(r[9]);if(r[11])p.by=String(r[11]);if(r[12])p.goal=String(r[12]);if(r[13])p.assist=String(r[13]);if(r[14])p.hockey=String(r[14]);
+    if(r[9])p.note=String(r[9]);if(r[11])p.by=String(r[11]);if(r[12])p.goal=String(r[12]);if(r[13])p.assist=String(r[13]);if(r[14])p.hockey=String(r[14]);var to=parseInt(r[15],10);if(to>0)p.to=to;
     g.points.push(p);});
   order.forEach(function(g){g.points.sort(function(a,b){return a.n-b.n;});g.points.forEach(function(p){delete p.n;});});
   return cleanGames(order);
@@ -2293,14 +2336,14 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-insview]"),functio
 Array.prototype.forEach.call(document.querySelectorAll("[data-scope]"),function(b){b.addEventListener("click",function(){T.scope=b.dataset.scope;renderInsights();});});
 function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 /* One row per point. The same columns go to the CSV download and the team sheet. */
-var ROW_HEAD=["Game ID","Date","Opponent","Point","Side","Call","Result","Score","Players","Note","Logged at","Logged by","Goal","Assist","Hockey assist"];
+var ROW_HEAD=["Game ID","Date","Opponent","Point","Side","Call","Result","Score","Players","Note","Logged at","Logged by","Goal","Assist","Hockey assist","Turnovers"];
 function pad2(n){return (n<10?"0":"")+n;}
 function fmtDate(t){var d=new Date(t||0);return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());}
 function fmtTime(t){var d=new Date(t||0);return pad2(d.getHours())+":"+pad2(d.getMinutes());}
 function gameRows(g){var us=0,them=0;return g.points.map(function(p,i){if(p.result==="us")us++;else them++;
-  return [g.id,fmtDate(g.createdAt),g.opp,i+1,p.side==="O"?"O":"D",callsName(p),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored",us+"–"+them,p.line.join("; "),p.note||"",p.t?fmtDate(p.t)+" "+fmtTime(p.t):"",p.by||"",p.result==="us"?p.goal||"":"",p.result==="us"?p.assist||"":"",p.result==="us"?p.hockey||"":""];});}
+  return [g.id,fmtDate(g.createdAt),g.opp,i+1,p.side==="O"?"O":"D",callsName(p),p.result==="us"?(p.side==="O"?"Hold":"Break"):"They scored",us+"–"+them,p.line.join("; "),p.note||"",p.t?fmtDate(p.t)+" "+fmtTime(p.t):"",p.by||"",p.result==="us"?p.goal||"":"",p.result==="us"?p.assist||"":"",p.result==="us"?p.hockey||"":"",p.to||0];});}
 /* A game with no points yet still gets one row on the team sheet, so it shows up as soon as it starts. */
-function startRow(g){return [g.id,fmtDate(g.createdAt),g.opp,0,"","","Game started","0–0","","",g.createdAt?fmtDate(g.createdAt)+" "+fmtTime(g.createdAt):"",ME||"","","",""];}
+function startRow(g){return [g.id,fmtDate(g.createdAt),g.opp,0,"","","Game started","0–0","","",g.createdAt?fmtDate(g.createdAt)+" "+fmtTime(g.createdAt):"",ME||"","","","",""];}
 function saveCsv(games,name){if(!DL)return;var rows=[ROW_HEAD];games.forEach(function(g){rows=rows.concat(gameRows(g));});
   var csv=rows.map(function(r){return r.map(csvCell).join(",");}).join("\n");
   DL.save({filename:name,data:csv}).catch(function(){});}

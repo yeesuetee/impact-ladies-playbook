@@ -20,7 +20,8 @@
  */
 var SHEET_NAME = 'Points';
 var HEAD = ['Game ID', 'Date', 'Opponent', 'Point', 'Side', 'Call', 'Result', 'Score',
-            'Players', 'Note', 'Logged at', 'Logged by', 'Goal', 'Assist', 'Hockey assist'];
+            'Players', 'Note', 'Logged at', 'Logged by', 'Goal', 'Assist', 'Hockey assist',
+            'Turnovers'];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();

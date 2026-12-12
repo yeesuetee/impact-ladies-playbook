@@ -2113,6 +2113,33 @@ function tableCard(cls,title,head,rows,hint){
   rows.forEach(function(r){var tr=h("tr");r.forEach(function(v){tr.appendChild(h("td",null,String(v)));});t.appendChild(tr);});
   sc.appendChild(t);c.appendChild(sc);if(hint)c.appendChild(h("p","hint",hint));return c;
 }
+/* Coach view: turnovers per point (counted with − / + in the tracker; not tied to a player). */
+function turnoverCard(games,all){
+  var c=card("wide","Turnovers"),tot=0;all.forEach(function(x){tot+=x.p.to||0;});
+  if(!tot){c.appendChild(h("p","hint","No turnovers logged yet. Count them with − and + under Next point, or in Edit point."));return c;}
+  function avg(list){var t=0;list.forEach(function(p){t+=p.to||0;});return list.length?(t/list.length).toFixed(1):"–";}
+  function sum(list){var t=0;list.forEach(function(p){t+=p.to||0;});return t;}
+  function won(list){return of(list.filter(function(p){return p.result==="us";}).length,list.length);}
+  var pts=all.map(function(x){return x.p;});
+  var k=h("div","kpis");
+  [[String(tot),"turnovers"],[avg(pts),"per point"],
+   [pct(pts.filter(function(p){return !p.to;}).length,pts.length),"points with no turnover"],
+   [String(Math.max.apply(null,pts.map(function(p){return p.to||0;}))),"most in one point"]].forEach(function(x){var d=h("div","kpi");d.appendChild(h("b",null,x[0]));d.appendChild(h("span",null,x[1]));k.appendChild(d);});
+  c.appendChild(k);
+  var head=["","Points","Turnovers","Per point","We scored"];
+  function row(label,list){return [label,list.length,sum(list),avg(list),won(list)];}
+  var rows=[row("No turnovers",pts.filter(function(p){return !p.to;})),row("1 turnover",pts.filter(function(p){return p.to===1;})),row("2 or more",pts.filter(function(p){return p.to>=2;}))];
+  function tbl(title,hd,rs){c.appendChild(h("h4",null,title));var sc=h("div","tbl-scroll");var t=h("table","nowrap");var hr=h("tr");hd.forEach(function(x){hr.appendChild(h("th",null,x));});t.appendChild(hr);
+    rs.forEach(function(r){var tr=h("tr");r.forEach(function(v){tr.appendChild(h("td",null,String(v)));});t.appendChild(tr);});sc.appendChild(t);c.appendChild(sc);}
+  tbl("Does a messy point cost us?",head,rows);
+  tbl("O vs D",["Side"].concat(head.slice(1)),[row("On O",pts.filter(function(p){return p.side==="O";})),row("On D",pts.filter(function(p){return p.side==="D";}))]);
+  var played=games.filter(function(g){return g.points.length;});
+  if(played.length>1)tbl("By game",["Opponent"].concat(head.slice(1)),played.map(function(g){return row(g.opp,g.points);}));
+  var used=uniq([].concat.apply([],pts.map(pcalls)));
+  if(used.length)tbl("By call",["Call"].concat(head.slice(1)),used.map(function(cl){return row(callName(cl),pts.filter(function(p){return pcalls(p).indexOf(cl)>=0;}));}).sort(function(a,b){return b[1]-a[1];}));
+  c.appendChild(h("p","hint","Turnovers are counted per point, not per player. Points logged before the counter was added count as 0. A point with several calls counts for each call."));
+  return c;
+}
 function of(w,n){return n?w+" of "+n+" ("+pct(w,n)+")":"–";}
 function rateRow(label,pts){var o=0,oW=0,d=0,dW=0,w=0;pts.forEach(function(p){if(p.side==="O"){o++;if(p.result==="us")oW++;}else{d++;if(p.result==="us")dW++;}if(p.result==="us")w++;});
   return [label,pts.length,of(oW,o),of(dW,d),of(w,pts.length)];}
@@ -2143,6 +2170,8 @@ function renderCoachMore(body,games){
   /* Opponent summary */
   cards.appendChild(tableCard("","Opponents",["Opponent","Date","Score","O held","D broken"],
     games.filter(function(g){return g.points.length;}).map(function(g){var f=gameFlow(g);return [g.opp,fmtDate(g.createdAt),f.us+"–"+f.them+(f.us>f.them?" W":f.us<f.them?" L":""),of(f.holds,f.o),of(f.breaks,f.d)];})));
+  /* Turnovers */
+  cards.appendChild(turnoverCard(games,all));
   /* Momentum */
   var mr=[],bestW=0,bestWo="",bestL=0,bestLo="",bN=0,bW=0,brN=0,brW=0;
   games.forEach(function(g){var w=0,l=0;g.points.forEach(function(p,i){var won=p.result==="us";if(won){w++;l=0;if(w>bestW){bestW=w;bestWo=g.opp;}}else{l++;w=0;if(l>bestL){bestL=l;bestLo=g.opp;}}
